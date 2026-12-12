@@ -1037,4 +1037,71 @@ mask-quality problem.
    not cleaned up after the run — not part of the repo (outside the
    OneDrive-synced project tree by design) but worth a manual check/clear
    if disk space on that drive becomes a concern, since 15 trials' worth of
-   per-trial Triton caches accumulated there.
+   per-trial Triton caches accumulated there. **Resolved same session** —
+   see wrap-up entry below.
+
+## Session 2026-12-12 (continued): Phase 3 wrap-up / Phase 4 readiness
+
+### Goal
+Close out Phase 3: push the formal-results commit to origin, address
+open question #4 above (leftover inductor-cache disk usage), and confirm
+the project is in a good state to start Phase 4 (per the proposal's
+Dec 6-11 milestone: analyze completed runs/timeouts, document how to
+rerun the experiments, write the final report).
+
+### State: environment/repo verified healthy and ready for Phase 4;
+**push to origin not done by Claude** — user chose to push it themselves
+after the push command was denied
+
+- `git push origin main` was denied (permission prompt declined). Asked
+  the user how to proceed rather than retrying or working around it; user
+  chose to push the `06c4940` commit themselves. **As of this entry, the
+  local repo is still 1 commit ahead of `origin/main`** — check
+  `git status` at the start of the next session rather than assuming the
+  push happened.
+- **Cleared the leftover `%LOCALAPPDATA%\Temp\sam3_bench_cache`
+  directory** (open question #4): ~4.4GB of regenerable Triton/Inductor
+  compile cache from every bench run since Phase 2a, entirely outside the
+  repo/OneDrive tree. User confirmed (via AskUserQuestion) before
+  deleting. **Took three attempts to actually clear**: plain
+  `Remove-Item -Recurse -Force` and `cmd`'s `rd /s /q` both left ~0.66GB /
+  43,848 items behind with silent/partial errors; diagnosed as Windows'
+  260-character `MAX_PATH` limit (one remaining file's full path was 281
+  chars — Triton's cache layout nests a hash-named directory per compiled
+  kernel, several files per kernel, easily pushing total path length over
+  260 given this project's own long OneDrive-rooted working directory
+  path). Fixed by writing a small `.ps1` script using the `\\?\`
+  extended-length path prefix, which bypasses `MAX_PATH` — confirmed 0
+  items remaining after. Freed disk went from 49GB to 54GB free (of
+  952GB). **Worth remembering for Phase 4**: if any future run needs to
+  manually clear `sam3_bench_cache` again, go straight to the `\\?\`
+  prefix approach rather than retrying plain `Remove-Item`/`rd` first.
+- Re-verified environment health before calling this ready for Phase 4:
+  `torch.cuda.is_available()` True, sam3 checkout still pinned at
+  `31cb7e62...` with the `compile_backbone_only` patch intact, and all 6
+  project scripts (`bench_runner.py`, `bench_worker.py`,
+  `compare_masks.py`, `frame_timing_report.py`, `phase3_report.py`,
+  `smoke_test.py`) still parse cleanly. No repo changes resulted from the
+  cache cleanup (`git status` clean before and after).
+
+### Design decisions
+- Asked before pushing a second time after the first `git push` attempt
+  was denied, rather than silently retrying or finding a workaround —
+  treated the denial as a signal the user wanted control over this
+  particular push, consistent with pushing being a shared-state/visible-
+  to-others action.
+- Asked before deleting the stale cache directory even though it's fully
+  outside the repo and clearly regenerable, since it's still a deletion
+  of several GB of data the user hadn't explicitly asked to remove.
+
+### Open questions for next time
+1. **Confirm whether the `06c4940` Phase 3 commit actually reached
+   `origin/main`** — it had not, as of this session's end; the user said
+   they'd push it themselves.
+2. Phase 4 itself (analysis write-up / final report) has not started —
+   this session was scoped to wrap-up/readiness only. The three open
+   questions carried over from the Phase 3 entry above (backbone_only_1's
+   FPS outlier, the median-vs-mean FPS-ratio sensitivity, and the
+   not-yet-cross-checked `TORCH_LOGS=recompiles` confirmation of the
+   frame-158/159 stock stall) are still open and are natural candidates
+   for Phase 4 analysis work, not just caveats in the existing manifest.

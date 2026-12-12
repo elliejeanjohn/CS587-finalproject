@@ -19,6 +19,17 @@ __pycache__/
 *.pt
 *.pth
 
+# PyTorch Inductor/Triton compile cache from bench runs - regenerated every
+# run, pure build output, not experiment results (thousands of files/run).
+**/inductor_cache/
+
+# Raw per-frame segmentation mask arrays from bench runs - large binary
+# data reproducible by rerunning scripts/bench_runner.py; the small
+# result.json/summary.json/mask_comparisons/*.txt in outputs/bench/ already
+# capture the derived numbers we need to keep.
+**/masks/
+*.npz
+
 # OS cruft
 .DS_Store
 Thumbs.db

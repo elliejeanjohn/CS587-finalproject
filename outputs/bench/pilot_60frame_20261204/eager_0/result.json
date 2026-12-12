@@ -1,0 +1,17 @@
+{
+  "mode": "eager",
+  "max_frames": 60,
+  "status": "ok",
+  "launch_to_mask_seconds": 37.81200000003446,
+  "peak_mem_mib_cold": 8245.619140625,
+  "last_frame_idx": 60,
+  "processed_frames": 61,
+  "second_session_fps": 2.988595480454941,
+  "second_session_peak_mem_mib": 8251.3203125,
+  "error": null,
+  "overlay_path": "C:\\Users\\Ellie\\OneDrive\\Fall 2026 classes\\CS 587\\CS587-finalproject\\scripts\\..\\outputs\\bench\\pilot_60frame_20261204\\eager_0\\overlay.png",
+  "second_session_frames": 61,
+  "trial_idx": 0,
+  "returncode": 0,
+  "trial_dir": "C:\\Users\\Ellie\\OneDrive\\Fall 2026 classes\\CS 587\\CS587-finalproject\\scripts\\..\\outputs\\bench\\pilot_60frame_20261204\\eager_0"
+}

@@ -1,0 +1,77 @@
+C:\Users\Ellie\OneDrive\Fall 2026 classes\CS 587\CS587-finalproject\.venv\Lib\site-packages\timm\models\layers\__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+reference frames: 61  candidate frames: 61
+
+ frame  in_ref  in_cand   unmatched_ids                areas ious
+     0    True     True              []                      0:1.000, 1:1.000, 2:1.000, 3:1.000
+     1    True     True              []                      0:1.000, 1:1.000, 2:1.000, 3:1.000
+     2    True     True              []                      0:1.000, 1:1.000, 2:1.000, 3:1.000
+     3    True     True              []                      0:1.000, 1:1.000, 2:1.000, 3:1.000
+     4    True     True              []                      0:1.000, 1:0.998, 2:1.000, 3:1.000
+     5    True     True              []                      0:1.000, 1:0.983, 2:1.000, 3:0.999
+     6    True     True              []                      0:1.000, 1:0.997, 2:1.000, 3:0.999
+     7    True     True              []                      0:0.999, 1:0.998, 2:1.000, 3:0.999
+     8    True     True              []                      0:1.000, 1:0.993, 2:1.000, 3:0.999
+     9    True     True              []                      0:1.000, 1:0.999, 2:1.000, 3:0.999
+    10    True     True              []                      0:0.991, 1:0.999, 2:0.992, 3:0.997
+    11    True     True              []                      0:0.991, 1:0.999, 2:0.998, 3:0.995
+    12    True     True              []                      0:0.993, 1:0.999, 2:0.999, 3:0.999
+    13    True     True              []                      0:0.996, 1:0.999, 2:0.988, 3:0.993
+    14    True     True              []                      0:0.998, 1:0.992, 2:0.982, 3:0.951
+    15    True     True              []                      0:0.991, 1:0.994, 2:0.999, 3:0.999
+    16    True     True              []                      0:0.994, 1:0.998, 2:0.998, 3:0.997
+    17    True     True              []                      0:0.989, 1:0.999, 2:0.999, 3:0.998
+    18    True     True              []                      0:0.991, 1:0.999, 2:0.999, 3:0.997
+    19    True     True              []                      0:0.997, 1:0.999, 2:0.999, 3:0.997
+    20    True     True              []                      0:0.999, 1:0.999, 2:1.000, 3:0.999
+    21    True     True              []                      0:0.992, 1:0.999, 2:1.000, 3:0.991
+    22    True     True              []                      0:0.991, 1:0.999, 2:1.000, 3:0.993
+    23    True     True              []                      0:0.991, 1:0.998, 2:1.000, 3:0.998
+    24    True     True              []                      0:0.994, 1:0.999, 2:1.000, 3:0.975
+    25    True     True              []                      0:0.997, 1:0.998, 2:0.999, 3:0.998
+    26    True     True              []                      0:0.997, 1:0.998, 2:1.000, 3:0.998
+    27    True     True              []                      0:0.999, 1:0.998, 2:1.000, 3:0.998
+    28    True     True              []                      0:0.999, 1:0.999, 2:1.000, 3:0.998
+    29    True     True              []                      0:0.999, 1:0.999, 2:1.000, 3:0.999
+    30    True     True              []                      0:0.998, 1:0.999, 2:0.999, 3:0.999
+    31    True     True              []                      0:0.999, 1:0.999, 2:1.000, 3:0.999
+    32    True     True              []                      0:0.961, 1:0.999, 2:1.000, 3:0.999
+    33    True     True              []                      0:0.958, 1:0.999, 2:1.000, 3:0.997
+    34    True     True              []                      0:0.992, 1:0.996, 2:1.000, 3:0.998
+    35    True     True              []                      0:0.959, 1:0.995, 2:1.000, 3:0.998
+    36    True     True              []                      0:0.991, 1:0.998, 2:1.000, 3:1.000
+    37    True     True              []                      0:0.991, 1:0.997, 2:1.000, 3:0.999
+    38    True     True              []                      0:0.950, 1:0.996, 2:1.000, 3:0.999
+    39    True     True              []                      0:0.908, 1:0.991, 2:1.000, 3:0.999
+    40    True     True              []                      0:0.976, 1:0.998, 2:1.000, 3:0.999
+    41    True     True              []                      0:0.989, 1:0.999, 2:1.000, 3:0.986
+    42    True     True              []                      0:0.977, 1:0.997, 2:1.000, 3:0.990
+    43    True     True              []                      0:0.939, 1:0.999, 2:1.000, 3:0.987
+    44    True     True              []                      0:0.875, 1:0.999, 2:1.000, 3:0.996
+    45    True     True             [0]               0:48px 1:0.998, 2:1.000, 3:0.996
+    46    True     True              []                      1:0.994, 2:1.000, 3:0.997
+    47    True     True              []                      1:0.998, 2:1.000, 3:0.999
+    48    True     True              []                      1:0.998, 2:1.000, 3:0.986
+    49    True     True              []                      1:0.998, 2:0.999, 3:0.990
+    50    True     True              []                      1:0.998, 2:1.000, 3:0.989
+    51    True     True              []                      1:0.998, 2:1.000, 3:0.987
+    52    True     True              []                      1:0.997, 2:1.000, 3:0.996
+    53    True     True              []                      1:0.999, 2:1.000, 3:0.990
+    54    True     True              []                      1:0.998, 2:0.999, 3:0.989
+    55    True     True              []                      1:0.999, 2:1.000, 3:0.998
+    56    True     True              []                      1:0.999, 2:0.999, 3:0.996
+    57    True     True              []                      1:0.999, 2:1.000, 3:0.998
+    58    True     True              []                      1:0.999, 2:1.000, 3:0.993
+    59    True     True              []                      1:1.000, 2:1.000, 3:0.996
+    60    True     True              []                      1:0.999, 2:1.000, 3:0.997
+
+=== SUMMARY ===
+frames compared: 61
+frame coverage mismatches: False
+unmatched object IDs: 1 total, 0 over the 50px area tolerance
+per-object IoU count: 228
+median IoU: 0.9987
+mean IoU:   0.9950
+min IoU:    0.8747
+
+AGREEMENT CHECK (median IoU >= 0.9, full coverage, no unmatched objects over 50px): PASS

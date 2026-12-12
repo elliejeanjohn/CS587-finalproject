@@ -1,6 +1,27 @@
 # File containing AI-generated notes from previous sessions to allow
 # agents to preserve key information between runs
 
+## Session 2026-12-04 — GitHub MCP in Claude Code
+
+Ellie regenerated her GitHub PAT and is troubleshooting the Claude Code
+connection on Windows. Her open session reported that the auth server
+does not support dynamic client registration. The Windows CLI in this
+checkout listed only `firecrawl` and could not find a server named
+`github`. The local GitHub plugin template references
+`GITHUB_PERSONAL_ACCESS_TOKEN`, which was absent from the inspected
+process and Windows user environment. The template alone does not
+establish how the open session is configured.
+
+Ellie confirmed that the full URL in the failed session was just
+`http` and that she still has the regenerated PAT. Added a user-scoped
+`github` server in Claude Code with the official HTTPS endpoint and a
+bearer header referencing `GITHUB_PERSONAL_ACCESS_TOKEN`. Verified
+both saved fields. Ellie set the Windows user variable privately.
+The first Claude Code connection check failed, and both GitHub's
+account API and MCP initialization returned HTTP 401 for that value.
+Next step is to replace the user variable with a fresh copy of the
+regenerated token and verify the connection.
+
 ## Session 2026-11-20: SAM3 install + video pipeline trace
 
 ### Goal
@@ -379,3 +400,452 @@ already in sync. Key takeaways for future sessions:
   performance numbers — i.e. mask-correctness checks are a hard
   prerequisite before reporting any timing result, not an optional
   nice-to-have.
+
+## Session 2026-12-04a: GitHub MCP reconnected (separate from SAM3 work)
+
+Unrelated housekeeping at the start of this session, logged briefly since it
+touched machine config: the `github` MCP server in `~/.claude.json` was
+pointed at the hosted `https://api.githubcopilot.com/mcp` endpoint, which
+requires real OAuth (no static PAT header works, and it has no Dynamic
+Client Registration, so Claude Code's generic OAuth flow can't auto-register
+either). Fixed by switching to the standalone `github-mcp-server.exe`
+(downloaded from `github/github-mcp-server` v2.3.0 release assets, SHA256
+checksum-verified, extracted to `~/tools/github-mcp-server/`) run in **stdio**
+mode with `GITHUB_PERSONAL_ACCESS_TOKEN` as an env var in the server config —
+avoids OAuth entirely. `claude mcp remove github` then a manual edit of
+`~/.claude.json`'s `mcpServers.github` entry (not `claude mcp add`, since the
+PAT needed to go in via env var rather than a CLI arg to avoid shell-history/
+transcript exposure). Confirmed reconnected via `/mcp`.
+**Caution for future sessions**: an earlier PAT was pasted directly into a
+local-command block mid-session and is now considered burned/exposed in
+chat history — it was flagged for revocation at the time, but double check
+`https://github.com/settings/tokens` next session to confirm no stale
+over-privileged tokens remain active if this comes up again.
+
+## Session 2026-12-04b: Phase 2a — backbone-only compile patch + harness,
+short-prefix (60-frame) sanity check complete, all three modes ran
+
+### Goal
+Per the Nov 22 proposal/schedule (Nov 22-26 milestone): implement the
+backbone-only `_compile_model()` patch, build the eager/backbone-only/stock
+timing+timeout harness, and validate it on a short deterministic prefix
+(mask agreement + a cheap timeout-path test) — explicitly **not** the full
+270-frame/5-trial experiment, which stays Phase 3 per the user's own request.
+
+### State: patch done, harness done, all three modes completed successfully
+on a 60-frame prefix, mask agreement confirmed, one real environment bug
+found and fixed along the way (OneDrive + TorchInductor cache incompatibility)
+
+**What's done:**
+
+- **Patch** (route (c) from the Nov 22 proposal addendum — flag at the
+  existing `_compile_model()` entry point, not threaded through the ViT
+  builder chain): added `compile_backbone_only` kwarg, threaded through
+  `Sam3VideoPredictor.__init__` → `build_sam3_video_model()` →
+  `Sam3VideoInferenceWithInstanceInteractivity.__init__` (via
+  `Sam3VideoInference.__init__`, which stores it as
+  `self.compile_backbone_only`). `_compile_model()`
+  (`sam3/sam3/model/sam3_video_inference.py:582-663`) now installs the
+  backbone `torch.compile` wrapper (unchanged, identical call/kwargs for
+  both modes) unconditionally when either `compile_model` or
+  `compile_backbone_only` is set, then wraps the
+  transformer-encoder/decoder/segmentation-head/all-three-tracker-compiles
+  block in `if not compile_backbone_only:` — so backbone-only mode is a
+  strict subset of stock's compile set, zero duplicated/reimplemented
+  compile logic. Constructor raises `ValueError` if both `compile_model`
+  and `compile_backbone_only` are True (checked *before*
+  `super().__init__()` so it fails fast even without detector/tracker
+  args — verified directly with `object.__new__` + manual `__init__` call).
+  `warm_up_compilation()`'s early-return guard updated to also check
+  `compile_backbone_only` so it doesn't silently no-op in that mode if ever
+  invoked (not exercised by this session's harness, which warms via real
+  video frames, not the synthetic warm-up path). Full diff is 3 files
+  (`sam3/model/sam3_video_inference.py`,`sam3/model_builder.py`,
+  `sam3/model/sam3_video_predictor.py`), all additive — stock (`compile=True`)
+  and eager (`compile=False`) call sites in `measure_speed.py`/
+  `bench_compile.py`/our own scripts are untouched since the new kwarg
+  defaults `False` everywhere. Lives in the gitignored `sam3/` nested
+  checkout, so it's **not** part of our git history — re-apply from this
+  description (or ask Claude Code to re-read this entry) if `sam3/` is ever
+  re-cloned.
+- **Harness** — three new files in `scripts/`:
+  - `bench_worker.py`: single-trial worker, meant to be launched once per
+    cold trial as a fresh subprocess (true fresh CUDA context/dynamo state).
+    Sets `TORCHINDUCTOR_CACHE_DIR`/`TORCH_LOGS` env vars *before* importing
+    torch (parses just those two args early, separately from the main
+    argparse pass). Builds the predictor per `--mode {eager,backbone_only,
+    stock}`, times cold launch-to-final-mask (via `time.monotonic()` from
+    the top of `main()`, with `torch.cuda.synchronize()` before the final
+    timestamp), optionally opens a second same-process session afterward to
+    time warmed propagation FPS separately from disk-write time (per the
+    proposal's explicit requirement), logs every frame incrementally to a
+    flushed JSONL file (frame_idx/t_rel/obj_ids/has_nonempty_mask) so a
+    killed run still retains partial results, classifies terminal status as
+    ok/timeout/oom/error, and optionally dumps full per-frame
+    `{obj_id: mask}` arrays as npz for the mask-comparison step. Has a
+    `--sleep-stall-frame`/`--sleep-stall-seconds` test-only hook to inject
+    an artificial stall for cheaply testing the timeout-kill path without
+    needing a real GPU stall.
+  - `bench_runner.py`: parent-side orchestrator. Launches `bench_worker.py`
+    via `subprocess.Popen` per (mode, trial) with a fresh, empty, isolated
+    TorchInductor cache dir, and enforces the **authoritative** wall-clock
+    timeout via `proc.wait(timeout=...)` → `proc.kill()` on
+    `TimeoutExpired` (the worker's own `--timeout` is only a secondary,
+    between-frames soft check — doesn't bound a stall mid-frame, which is
+    exactly what happened during the Nov 22 pilot's compile-mode run). On a
+    parent-side kill, recovers `last_frame_idx` from the worker's partial
+    JSONL and synthesizes a `timeout_killed` status so a trial always
+    produces a result record. Prints/saves a summary table across all
+    requested (mode, trial) pairs.
+  - `compare_masks.py`: loads two runs' per-frame mask dumps, matches
+    objects by `obj_id` per frame, reports frame-coverage mismatches,
+    unmatched object IDs, and per-object IoU via
+    `sam3.perflib.iou.pairwise_iou` (reused as-is from Meta's own eval
+    code, not reimplemented). User-confirmed pass threshold: **median
+    per-object IoU >= 0.90**, plus zero coverage mismatches and zero
+    unmatched IDs for a strict PASS — see result caveat below re: natural
+    object-exit frames.
+- **Timeout-path test (user-requested, done with a cheap synthetic stall,
+  not a real GPU hang)**: ran `bench_runner.py --mode eager --max-frames 5
+  --timeout 60 --sleep-stall-frame 2 --sleep-stall-seconds 120`. Frames 0-1
+  logged correctly (4 objects detected on frame 0, consistent with earlier
+  sessions), frame 2's injected 120s sleep correctly triggered the parent's
+  60s timeout, process was killed, and the partial-recovery logic correctly
+  reported `last_frame_idx: 1` from the JSONL log with status
+  `timeout_killed`. Confirms the whole timeout-kill + partial-results path
+  works end-to-end before trusting it on a real stall later. (A first
+  attempt with too tight a parent timeout (20s) killed the process during
+  model build/frame-load, before any frame had logged — don't reuse that
+  timeout value for quick tests; model build + 270-frame load + first
+  `add_prompt` alone takes ~15-20s before propagation even starts yielding.)
+- **IMPORTANT environment bug found and fixed**: TorchInductor's cache
+  writer (`torch/_inductor/codecache.py`, `_write_to_local_cache` →
+  `write_atomic` → `Path.rename`) throws `FileNotFoundError: [WinError 3]`
+  partway through an atomic rename when the cache directory lives under
+  this project's path — which is itself inside a **OneDrive-synced**
+  folder (`C:\Users\Ellie\OneDrive\Fall 2026 classes\CS 587\
+  CS587-finalproject\...`). The failure is silent-ish (logged as a
+  warning, "fx graph unable to write to cache", not a hard crash) and then
+  the run **stalls indefinitely** on the next frame (reproduced: hung past
+  a 300s timeout at frame 1 with zero progress) — this is a serious trap
+  for a timing experiment, since a hung compiled-mode run with no clear
+  error would otherwise look just like "compile is just slow," potentially
+  corrupting every compiled-mode cold-trial number without an obvious
+  explanation. **Root-caused by reproducing with `--inductor-cache-dir`
+  pointed outside OneDrive (`C:/sam3_bench_cache/...`) — zero cache errors,
+  clean completion.** Fixed in `bench_runner.py`: inductor cache dirs now
+  default to `%LOCALAPPDATA%\Temp\sam3_bench_cache\<run_id>\<mode>_<trial>`
+  instead of under `outputs/bench/...` (which is under the OneDrive-synced
+  project root) — documented prominently in the module docstring so this
+  isn't silently reintroduced later. **This also means any numbers from
+  this session's very first stock-compile attempt (run_id
+  `short_prefix_60_stock`, before the fix) are invalid and were discarded**
+  — it hit the full 540s timeout with zero frames completed, almost
+  certainly this same cache bug (though it never logged the
+  FileNotFoundError explicitly — likely silently stalled via a related
+  path; the rerun after the fix succeeded cleanly, which is the strongest
+  evidence). **Action item for later sessions**: if a future environment
+  move puts `outputs/` or any inductor cache dir back under OneDrive (or
+  another synced folder — Dropbox/Google Drive would likely have the same
+  issue), expect this same silent-stall failure mode.
+- **Short-prefix (60-frame) three-mode results — all three completed
+  successfully** (prompt "person", frame 0 start, same checkpoint/clip/
+  precision/device across modes, fresh process + empty isolated Inductor
+  cache per cold trial, second same-process session for warm FPS):
+  - **eager**: cold launch-to-mask 37.77s, warm propagation 3.01 FPS, peak
+    8245.6 MiB.
+  - **backbone_only**: cold launch-to-mask 145.28s, warm propagation 3.11
+    FPS, peak 8246.4 MiB. (Cold time here is dominated by the backbone
+    `max-autotune` compile itself amortized over only 60 frames — expected
+    to look much better relative to stock on the full 270-frame workload,
+    per the proposal's own reasoning about compile cost vs. amortization.)
+  - **stock**: cold launch-to-mask 500.31s, warm propagation 3.51 FPS, peak
+    7979.5 MiB. Completed cleanly this time (after the cache fix) — no
+    repeat of the Nov 22 pilot's 600s timeout, though this is a much
+    shorter clip (60 vs 270 frames) so it's not a direct re-test of that
+    stall.
+  - **Informal hypothesis-ratio check on this 60-frame data (NOT the
+    formal test — that's the full 270-frame/5-trial Phase 3 experiment)**:
+    cold ratio backbone/stock = 0.290 (hypothesis wants <= 0.80 — comfortably
+    met here, though cold time is dominated by one-time compile cost so
+    this ratio should shrink, i.e. look even more favorable, as frame count
+    grows); warm ratio backbone/stock = 0.887 (hypothesis wants >= 0.90 —
+    *not quite met* on this short run, backbone-only's warm FPS is ~3% shy
+    of stock's). Both numbers are noisy single-trial, 60-frame estimates —
+    not conclusive either way, just a sanity signal that the harness
+    produces sane numbers and the hypothesis is in a plausible range worth
+    testing formally.
+- **Mask agreement vs eager, computed on the dumped per-frame masks**:
+  - **eager vs backbone_only**: median IoU 0.9989, mean 0.9952, min 0.8747
+    across 228 compared object-instances over 61 frames. Full frame
+    coverage (both runs produced output for every frame). One unmatched
+    object ID: object `0` is tracked by eager through frame 45 and drops
+    out at frame 46, but drops out one frame earlier in backbone_only
+    (last seen frame 44, gone by frame 45). Traced the mask area for
+    object 0 across frames 40-45 in both modes — it's shrinking fast in
+    both (383px → 48px in eager just before vanishing, similar decay in
+    backbone_only) — this reads as a **genuine object disappearing
+    (occlusion/exit from frame)**, with ordinary compile-vs-eager numerical
+    differences shifting exactly which frame crosses the
+    detection/confirmation threshold by one frame, not a backbone-only
+    logic bug. Confirmed this is not backbone-only-specific: eager vs
+    stock shows the **same** one-frame-earlier dropout pattern (stock also
+    loses object 0 at frame 45), same median/mean/min IoU to 3 decimal
+    places. **This is a real, worth-reporting finding, not swept under the
+    rug**: the current `compare_masks.py` PASS/FAIL requires zero
+    unmatched IDs, which will essentially always fail near any natural
+    object-exit boundary regardless of compile correctness — the IoU
+    numbers (not the raw ID-set equality) are the metric that actually
+    reflects agreement here. **Recommendation for Phase 3**: either relax
+    the strict-PASS unmatched-ID check to tolerate a small number of
+    boundary-frame drops (e.g., an object missing in only one run for <=1
+    consecutive frame near its disappearance), or report unmatched-ID
+    frames alongside IoU rather than folding them into a single pass/fail
+    bit — as currently written, `compare_masks.py --iou-threshold 0.90`
+    printed `FAIL` on both comparisons this session despite very high
+    agreement, purely because of this one boundary-frame technicality, not
+    because of a real correctness problem.
+- **Diagnostic run (`TORCH_LOGS=recompiles`, backbone_only mode) — DONE,
+  re-run after the cache fix**: first attempt (pre-fix) hit the OneDrive
+  cache bug and stalled/timed out at frame 1. Re-ran after the fix
+  (`run_id diag_recompiles_backbone_v2`): **completed cleanly in 116.73s**
+  (faster than the full 60-frame sanity run's 145.28s, since this run
+  skipped the second-session warm-FPS measurement) with **zero real
+  recompile events** in the full log — only the expected one-time
+  `AUTOTUNE` search during the initial backbone compile (5 `AUTOTUNE` lines,
+  all during warmup), no `Recompiling function` / guard-failure messages
+  anywhere. Confirms backbone-only mode compiles exactly once and never
+  recompiles mid-video on this 60-frame prefix, satisfying the proposal's
+  explicit requirement to verify this via `TORCH_LOGS=recompiles` rather
+  than inferring it. (Did not additionally run the same diagnostic for
+  stock mode this session — see open item below.)
+
+### Design decisions
+- Edited the pinned `sam3/` checkout in place rather than monkeypatching at
+  import time, per the proposal's explicit "I will add a backbone-only
+  option at the existing `_compile_model()` entry point" commitment and
+  because `sam3/` is gitignored (no upstream-diff pollution risk) — the
+  patch is fully described above so it can be reapplied if `sam3/` is ever
+  re-cloned.
+- Used real subprocess-per-cold-trial (not thread/monkeypatch-based
+  isolation) specifically because "fresh process and empty compiler cache"
+  is a hypothesis requirement, not just a nice-to-have — only a real OS
+  process guarantees a fresh CUDA context and fresh `torch._dynamo` global
+  state.
+- Made the parent-side timeout authoritative (not the worker's own
+  per-frame check) specifically because the Nov 22 pilot's actual failure
+  mode was a multi-second stall *inside* a single frame's autotune step —
+  a between-frames-only check cannot bound that.
+- Chose `%LOCALAPPDATA%\Temp\sam3_bench_cache` over, e.g., a `C:\` root
+  dir, since it's a standard non-synced per-user scratch location that
+  should exist on any Windows account without extra setup.
+- Did not relax `compare_masks.py`'s strict pass/fail logic mid-session
+  despite the boundary-frame finding above — flagging it as an open
+  decision for the user/next session rather than silently changing the
+  agreed-upon threshold semantics.
+
+### Open questions for next time
+1. Should also run the same `TORCH_LOGS=recompiles` diagnostic for **stock**
+   mode on this short prefix, to have a clean compile-event baseline to
+   compare backbone_only's (now-confirmed-zero-recompile) diagnostic
+   against — not yet done this session.
+2. **Decide how to handle the `compare_masks.py` boundary-frame false-FAIL**
+   (see finding above) before Phase 3's formal mask-agreement reporting —
+   either tolerate a small number of near-disappearance unmatched frames,
+   or report unmatched-ID frames as a separate informational field instead
+   of folding them into the single PASS/FAIL bit.
+3. Phase 3 (full 270-frame clip, 5 trials per mode, alternating order) is
+   still fully unstarted, as intended — this session's scope was
+   deliberately limited to the short-prefix sanity step per the user's own
+   instructions. The harness (`bench_runner.py --trials N`) should already
+   support this without restructuring; worth a dry run at, e.g., `--trials
+   2` before committing to the full 5 to catch any remaining rough edges
+   (e.g., whether repeated stock-compile cold trials are consistently as
+   slow as this session's single 500s sample, or whether that varies).
+4. Current 60-frame stock-compile cold time (500.31s) leaves only ~100s of
+   margin under the 600s timeout used in the Nov 22 pilot for the *full*
+   270-frame clip — worth deciding on a larger timeout ceiling for Phase 3's
+   stock-compile trials on the full clip before running them, rather than
+   reusing 600s and risking another timeout like Nov 22's.
+5. The GPU memory headroom looks comfortable across all three modes on this
+   short prefix (peaks 7979-8246 MiB, well under the 12GB budget) — worth
+   re-checking specifically on the full 270-frame clip in Phase 3, since
+   memory can grow with tracked-object count and frame history, not just
+   stay flat with frame count.
+
+## Session 2026-12-04c: Phase 2b — consolidated pilot, compiler diagnostics
+for stock, formal-experiment manifest, Nov 30 status update drafted
+
+### Goal
+Per the Nov 22 proposal's Nov 27-30 milestone: consolidate Phase 2a's
+scattered pilot runs into one clean run-id, fix `compare_masks.py`'s known
+boundary-frame false-FAIL, run the missing stock-mode compiler diagnostic,
+freeze the Phase 3 formal-experiment design into a manifest, and draft the
+Nov 30 status update for review. Did **not** run the formal 5-trial,
+270-frame experiment — that stays scheduled for December per the new
+manifest.
+
+### State: all done — harness fixed, consolidated pilot + all three mask
+comparisons + both compiler diagnostics completed cleanly, manifest and
+status update drafted
+
+**User-confirmed design decisions (via AskUserQuestion this session)**:
+- `compare_masks.py` unmatched-ID check: **area-tolerance exception**
+  (default 50px) — an unmatched ID only fails PASS if its mask area exceeds
+  the tolerance; areas always printed regardless.
+- Compiler evidence source: **`TORCH_LOGS=recompiles` + AUTOTUNE log
+  parsing only** — no new `torch.profiler` instrumentation added, since
+  Meta's own profiler hook (`ENABLE_PROFILING`/`PROFILE_SAVE_DIR`, wired up
+  only in `sam3_multiplex_base.py`, the SAM3.1 path) doesn't apply to the
+  regular video-predictor path this project uses, and the log-based method
+  was already proven in Phase 2a.
+- Nov 30 status update format: **markdown file in the repo**
+  (`docs/status_update_2026-11-30.md`), not an Artifact.
+
+**Harness changes made this session**:
+- `scripts/compare_masks.py`: added `--area-tolerance-px` (default 50).
+  Unmatched object IDs now carry a computed pixel area
+  (`unmatched_obj_areas`) and only count against PASS if that area exceeds
+  the tolerance (`unmatched_over_tolerance`). Verified on the existing
+  Phase 2a eager-vs-backbone_only dumps: the 48px object-0 boundary dropout
+  no longer blocks PASS (previously FAIL despite 0.9989 median IoU), while
+  still printed in the per-frame table.
+- `scripts/bench_runner.py`: added `--alternate-order` flag. Default loop
+  order (mode-outer/trial-inner: all trials of mode 1, then mode 2, ...)
+  is unchanged for quick single-trial pilots/diagnostics; `--alternate-order`
+  round-robins `(mode, trial)` pairs (trial 0 of every mode, then trial 1 of
+  every mode, ...) for the formal experiment's frozen five-round run order.
+- **New `scripts/frame_timing_report.py`**: reads a `frames.jsonl` log,
+  computes inter-frame `t_rel_seconds` deltas, flags any frame whose delta
+  exceeds 5x the median (frame 0's launch/build/compile time is reported
+  separately and excluded from the baseline) as a candidate stall. Verified
+  against synthetic 2-frame (no-stall) and 5-frame (120s injected-stall) logs
+  before trusting it on real data — correctly flagged only the injected
+  stall frame, correctly ignored frame 0's launch overhead in both cases.
+  (The actual Phase 2a timeout-kill test's `frames.jsonl` was already cleaned
+  up by the time this check was written, so verification used a synthetic
+  log reproducing that test's known timing instead of a re-run.)
+
+**Consolidated three-mode pilot** (`outputs/bench/pilot_60frame_20261204/`,
+60-frame prefix, same clip/prompt/frame-0-start as Phase 2a, replaces the
+three scattered Phase 2a run-ids as the single source of truth going
+forward — those old dirs were left in place, not deleted, in case they're
+still referenced from Phase 2a's MEMORY.md entry):
+- eager: 37.81s cold / 2.989 FPS warm / 8245.6 MiB peak.
+- backbone_only: 114.05s cold / 3.060 FPS warm / 8246.4 MiB peak. (Notably
+  faster cold time than Phase 2a's 145.28s sample on the same 60-frame
+  prefix — single-trial noise, not yet explained; worth sanity-checking
+  with more than one trial in Phase 3 rather than assuming either number is
+  the "true" one.)
+- stock: 490.41s cold / 3.493 FPS warm / 7979.5 MiB peak. (Also faster than
+  Phase 2a's 500.31s sample — same caveat.)
+- Informal hypothesis-ratio check on this fresh data: cold ratio
+  backbone/stock = 0.233 (hypothesis wants <=0.80 — met, more comfortably
+  than Phase 2a's 0.290 sample); warm ratio backbone/stock = 0.876
+  (hypothesis wants >=0.90 — still not quite met, slightly further off than
+  Phase 2a's 0.887 sample). Still just single-trial/60-frame signal, not
+  conclusive.
+
+**All three pairwise mask comparisons** (previously only eager-vs-
+backbone_only had been run), all PASS under the new area-tolerance logic
+(saved to `outputs/bench/pilot_60frame_20261204/mask_comparisons/`):
+- eager vs backbone_only: median IoU 0.9987, 1 unmatched ID (48px, under
+  tolerance).
+- eager vs stock: median IoU 0.9986, 1 unmatched ID (48px, under tolerance).
+- backbone_only vs stock: median IoU 0.9987, **0 unmatched IDs** — both
+  compiled modes drop object 0 at the identical frame (frame 45), eager
+  drops it one frame later (frame 46). This narrows the earlier open
+  question from Phase 2a: the one-frame-earlier dropout is a property of
+  compilation in general (shared by both compiled modes identically), not
+  something backbone-only-specific.
+
+**Compiler diagnostics — stock mode run for the first time this session**
+(`outputs/bench/diag_recompiles_stock/`, raw log saved to
+`stock_0/torch_logs_recompiles.log`): **2 real guard-triggered recompiles**
+during the 60-frame run (confirmed via `[__recompiles]`-tagged lines, not
+AUTOTUNE noise) — one in `sam3/model/memory.py:187` (`masks` tensor size
+mismatch, expected dim-2 size 1008 vs actual 1152), one in
+`sam3/sam/mask_decoder.py:109` (`image_embeddings` dtype mismatch, expected
+BFloat16 vs actual Float). 18 one-time AUTOTUNE lines (vs. backbone_only's
+5). This is a genuine, newly-confirmed difference from backbone_only (which
+had zero recompiles on the same prefix in Phase 2a) — backbone-only's
+narrower compile scope appears to avoid the guard-failure overhead stock's
+broader scope incurs, beyond just skipping those submodules' compile time
+outright. `frame_timing_report.py` confirmed neither recompile caused a
+flagged stall (both under ~1.1s extra, vs. a 0.297s median inter-frame
+delta — elevated but well under the 5x flag threshold) — so Meta's own
+guard-failure recovery (recompile-and-continue) handled both cleanly rather
+than hanging. No flagged stalls anywhere else either (eager, backbone_only,
+or either diagnostic run) — every run's time is concentrated entirely in
+frame 0 (build + first compile).
+
+**New file `docs/phase3_run_manifest.md`**: freezes, before Phase 3 starts:
+primary workload (full 270-frame clip) + documented fallback (60-frame
+prefix); a 1200s timeout for 270-frame trials (750s for the 60-frame
+fallback), derived by extrapolating each mode's pilot cold time and warm
+FPS to 270 frames assuming compile overhead is largely fixed (estimates:
+eager ~108s, backbone_only ~182s, stock ~550s) — explicitly labeled an
+estimate pending a `--trials 2` dry run, not a validated bound; the
+five-round alternating run order (enabled by the new `--alternate-order`
+flag); full provenance block (sam3 commit, patch description pointer,
+checkpoint snapshot hash/size, GPU/driver/OS/Python/torch/CUDA/cudnn
+versions — all re-confirmed live this session, not copied from Phase 2a
+notes); and the exact copy-paste `bench_runner.py`/`compare_masks.py`
+commands for the dry run, formal run, and fallback run.
+
+**New file `docs/status_update_2026-11-30.md`**: covers what was built,
+which modes/sessions finished (pilot-scale, explicitly labeled as such),
+compiler evidence (backbone_only's zero-recompile result from Phase 2a +
+this session's new stock-mode 2-recompile result), the mask-agreement
+table with the boundary-frame finding, memory/timeout issues (OneDrive
+cache bug recap, GPU headroom, timeout risk/rationale), pointer to the
+December plan (the new manifest), pilot log paths, and an explicit note
+that pilot timings are kept separate from the eventual formal summary.
+Ready for the user's review.
+
+### Design decisions
+- Chose a 50px default area tolerance for `compare_masks.py`'s unmatched-ID
+  check (user-confirmed) — large enough to absorb the observed 48px
+  boundary-dropout case, small enough that it would not mask a
+  genuinely-sized missing object (tens of thousands of px for any of the
+  tracked objects in this clip, based on the area trace from Phase 2a).
+- Did not add new `torch.profiler` instrumentation this session
+  (user-confirmed) — relied entirely on `TORCH_LOGS=recompiles` log
+  parsing, since Meta's own profiler hook doesn't wire up on this code
+  path and the log method was already sufficient to find a real,
+  actionable difference (stock's 2 recompiles vs. backbone_only's 0)
+  without new code.
+- Left the three Phase 2a debug run directories
+  (`short_prefix_60`, `short_prefix_60_stock_v2`,
+  `diag_recompiles_backbone_v2`) in place rather than deleting them —
+  `diag_recompiles_backbone_v2` is still the source for backbone_only's
+  recompile-diagnostic numbers (not re-run this session, since nothing
+  about backbone_only's compile path changed), and the other two are
+  superseded but harmless to keep.
+- Applied the formal 1200s timeout uniformly across all three modes rather
+  than giving eager/backbone_only a tighter bound, to keep the experiment's
+  timeout condition identical and controlled across modes even though only
+  stock is expected to need most of that budget.
+
+### Open questions for next time
+1. **Run the Phase 3 `--trials 2` dry run** (`docs/phase3_run_manifest.md`
+   has the exact command) before committing to the full 5-trial, 270-frame
+   experiment — needed to confirm the 1200s timeout estimate actually holds
+   at full-clip scale, since it's currently only an extrapolation from
+   60-frame data.
+2. Cold-time single-trial noise observed between Phase 2a's and this
+   session's pilot samples for backbone_only (145.28s vs. 114.05s, a ~24%
+   difference) and stock (500.31s vs. 490.41s, smaller but still present)
+   on the *same* 60-frame workload — worth watching whether this is normal
+   run-to-run variance (thermal, background load, disk cache state) or
+   something systematic, once Phase 3's multi-trial data is available to
+   compare variance against.
+3. GPU memory headroom still only confirmed at 60-frame scale (peaks
+   7979-8246 MiB) — re-check at full 270-frame scale during the Phase 3
+   dry run, per the carried-over Phase 2a open question.
+4. `docs/phase3_run_manifest.md`'s note about `--dump-masks` only being
+   needed on trial 0 of each mode (not all 5) is a disk-saving suggestion,
+   not yet validated against actual full-270-frame npz dump sizes — check
+   this during the dry run and adjust the manifest if dump size turns out
+   to be a non-issue (in which case dumping every trial would be simpler
+   and no real cost).

@@ -1,0 +1,11 @@
+{
+  "mode": "stock",
+  "max_frames": 60,
+  "status": null,
+  "launch_to_mask_seconds": null,
+  "processed_frames": 0,
+  "last_frame_idx": null,
+  "trial_idx": 0,
+  "returncode": 143,
+  "trial_dir": "C:\\Users\\Ellie\\OneDrive\\Fall 2026 classes\\CS 587\\CS587-finalproject\\scripts\\..\\outputs\\bench\\short_prefix_60\\stock_0"
+}

@@ -1,0 +1,22 @@
+
+=== skipping eager trial 0 (resume: already completed with status=ok) ===
+
+=== skipping backbone_only trial 0 (resume: already completed with status=ok) ===
+
+=== re-running stock trial 0 (resume: prior status='timeout', not ok) ===
+Traceback (most recent call last):
+  File "C:\Users\Ellie\OneDrive\Fall 2026 classes\CS 587\CS587-finalproject\scripts\bench_runner.py", line 320, in <module>
+    main()
+  File "C:\Users\Ellie\OneDrive\Fall 2026 classes\CS 587\CS587-finalproject\scripts\bench_runner.py", line 274, in main
+    result = run_trial(
+             ^^^^^^^^^^
+  File "C:\Users\Ellie\OneDrive\Fall 2026 classes\CS 587\CS587-finalproject\scripts\bench_runner.py", line 100, in run_trial
+    shutil.rmtree(inductor_cache_dir)
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\shutil.py", line 781, in rmtree
+    return _rmtree_unsafe(path, onexc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\shutil.py", line 635, in _rmtree_unsafe
+    onexc(os.unlink, fullname, err)
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.12_3.12.2800.0_x64__qbz5n2kfra8p0\Lib\shutil.py", line 633, in _rmtree_unsafe
+    os.unlink(fullname)
+FileNotFoundError: [WinError 3] The system cannot find the path specified: 'C:\\Users\\Ellie\\AppData\\Local\\Temp\\sam3_bench_cache\\phase3_formal_270frame\\stock_0\\triton\\0\\2AX6IAZ4IMJ2LQF75P7DWIBEA7C5ZSBI3XPK4ECGAFXRKH2ILT7Q\\triton_poi_fused__scaled_dot_product_efficient_attention__to_copy_add_addmm_cat_clone_permute_transpose_unsqueeze_view_zeros_like_28.cubin'

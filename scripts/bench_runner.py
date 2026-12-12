@@ -68,21 +68,40 @@ def run_trial(
     dump_masks,
     sleep_stall_frame=None,
     sleep_stall_seconds=0.0,
+    resume=False,
 ):
     trial_dir = os.path.join(run_dir, f"{mode}_{trial_idx}")
     run_id = os.path.basename(run_dir)
-    # Kept outside the (OneDrive-synced) project tree -- see module docstring.
-    inductor_cache_dir = os.path.join(
-        DEFAULT_CACHE_ROOT, run_id, f"{mode}_{trial_idx}"
-    )
-    if os.path.exists(inductor_cache_dir):
-        shutil.rmtree(inductor_cache_dir)
-    os.makedirs(inductor_cache_dir, exist_ok=True)
 
     out_json = os.path.join(trial_dir, "result.json")
     out_jsonl = os.path.join(trial_dir, "frames.jsonl")
     overlay_path = os.path.join(trial_dir, "overlay.png")
     dump_masks_dir = os.path.join(trial_dir, "masks") if dump_masks else None
+
+    if resume and os.path.exists(out_json):
+        with open(out_json, "r") as f:
+            existing = json.load(f)
+        if existing.get("status") == "ok":
+            print(
+                f"\n=== skipping {mode} trial {trial_idx} "
+                f"(resume: already completed with status=ok) ==="
+            )
+            return existing
+        print(
+            f"\n=== re-running {mode} trial {trial_idx} "
+            f"(resume: prior status={existing.get('status')!r}, not ok) ==="
+        )
+
+    # Kept outside the (OneDrive-synced) project tree -- see module docstring.
+    inductor_cache_dir = os.path.join(
+        DEFAULT_CACHE_ROOT, run_id, f"{mode}_{trial_idx}"
+    )
+    # ignore_errors: a stale cache dir from a much earlier attempt under this
+    # run_id (e.g. before a long system-sleep gap, or a prior crashed trial)
+    # can have entries removed out from under us by OS temp-cleanup/AV --
+    # don't let a FileNotFoundError here abort the whole multi-trial run.
+    shutil.rmtree(inductor_cache_dir, ignore_errors=True)
+    os.makedirs(inductor_cache_dir, exist_ok=True)
 
     cmd = [
         PYTHON,
@@ -190,7 +209,36 @@ def main():
         action="store_true",
         help="dump per-frame masks for mask-agreement comparison",
     )
+    parser.add_argument(
+        "--dump-masks-trial0-only",
+        action="store_true",
+        help=(
+            "with --dump-masks, only dump on trial_idx==0 of each mode (not every "
+            "trial). Mask agreement is a one-time sanity check, not a per-trial "
+            "statistic, and full-270-frame dumps are large (~300MB-1GB per trial) "
+            "-- this avoids multiplying that cost by --trials for no benefit to the "
+            "timing dataset."
+        ),
+    )
     parser.add_argument("--run-id", type=str, default=None)
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help=(
+            "if a trial's result.json already exists under this --run-id with "
+            "status=ok, skip re-running it (reuse its existing result instead). "
+            "Any other status (timeout_killed, timeout, oom, error, or missing) "
+            "is re-run. Lets an interrupted multi-trial run be restarted without "
+            "overwriting earlier successful trials or repeating them. CAUTION: "
+            "a trial whose non-ok status is itself a meaningful, reportable "
+            "result (e.g. a genuine second-session timeout on an otherwise-"
+            "successful cold run) will be silently re-run and overwritten too "
+            "-- if you need to preserve that result while regenerating a "
+            "different failed/corrupted trial, move the trial you want to "
+            "keep's directory aside first, or run that one trial alone under "
+            "a separate --run-id and merge the result directory in by hand."
+        ),
+    )
     parser.add_argument(
         "--alternate-order",
         action="store_true",
@@ -230,6 +278,9 @@ def main():
 
     all_results = []
     for mode, trial_idx in order:
+        dump_masks_this_trial = args.dump_masks and not (
+            args.dump_masks_trial0_only and trial_idx != 0
+        )
         result = run_trial(
             mode,
             trial_idx,
@@ -240,15 +291,20 @@ def main():
             args.second_session_timeout,
             args.prompt_text,
             args.torch_logs,
-            args.dump_masks,
+            dump_masks_this_trial,
             sleep_stall_frame=args.sleep_stall_frame,
             sleep_stall_seconds=args.sleep_stall_seconds,
+            resume=args.resume,
         )
         all_results.append(result)
+        # Write the summary incrementally (not just at the end) so a later
+        # --resume invocation, or manual inspection after an interruption,
+        # always sees every trial completed so far.
+        summary_path = os.path.join(run_dir, "summary.json")
+        with open(summary_path, "w") as f:
+            json.dump(all_results, f, indent=2)
 
     summary_path = os.path.join(run_dir, "summary.json")
-    with open(summary_path, "w") as f:
-        json.dump(all_results, f, indent=2)
 
     print("\n=== SUMMARY ===")
     header = (

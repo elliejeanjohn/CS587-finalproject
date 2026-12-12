@@ -1,0 +1,17 @@
+{
+  "mode": "backbone_only",
+  "max_frames": 270,
+  "status": "ok",
+  "launch_to_mask_seconds": 202.28100000000268,
+  "peak_mem_mib_cold": 10339.84033203125,
+  "last_frame_idx": 269,
+  "processed_frames": 270,
+  "second_session_fps": 2.5718202621037816,
+  "second_session_peak_mem_mib": 10339.8505859375,
+  "error": null,
+  "overlay_path": "C:\\Users\\Ellie\\OneDrive\\Fall 2026 classes\\CS 587\\CS587-finalproject\\scripts\\..\\outputs\\bench\\phase3_formal_270frame\\backbone_only_0\\overlay.png",
+  "second_session_frames": 270,
+  "trial_idx": 0,
+  "returncode": 0,
+  "trial_dir": "C:\\Users\\Ellie\\OneDrive\\Fall 2026 classes\\CS 587\\CS587-finalproject\\scripts\\..\\outputs\\bench\\phase3_formal_270frame\\backbone_only_0"
+}

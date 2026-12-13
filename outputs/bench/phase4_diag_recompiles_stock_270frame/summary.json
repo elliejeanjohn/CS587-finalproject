@@ -1,0 +1,18 @@
+[
+  {
+    "mode": "stock",
+    "max_frames": 270,
+    "status": "ok",
+    "launch_to_mask_seconds": 712.1720000000059,
+    "peak_mem_mib_cold": 10055.4091796875,
+    "last_frame_idx": 269,
+    "processed_frames": 270,
+    "second_session_fps": null,
+    "second_session_peak_mem_mib": null,
+    "error": null,
+    "overlay_path": "C:\\Users\\Ellie\\OneDrive\\Fall 2026 classes\\CS 587\\CS587-finalproject\\scripts\\..\\outputs\\bench\\phase4_diag_recompiles_stock_270frame\\stock_0\\overlay.png",
+    "trial_idx": 0,
+    "returncode": 0,
+    "trial_dir": "C:\\Users\\Ellie\\OneDrive\\Fall 2026 classes\\CS 587\\CS587-finalproject\\scripts\\..\\outputs\\bench\\phase4_diag_recompiles_stock_270frame\\stock_0"
+  }
+]

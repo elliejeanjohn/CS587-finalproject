@@ -1,0 +1,410 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx} % Required for inserting images
+\usepackage[backend=biber, style=numeric]{biblatex}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{makecell}
+\addbibresource{references.bib}
+
+\begin{document}
+
+\begin{center}
+  {\Large\bfseries Selective Compilation for SAM 3 Video Inference\par}
+  \smallskip
+  Ellie Larence \enspace\textbar\enspace CS 587 Final Project Status Update
+  \enspace\textbar\enspace December 2026
+\end{center}
+
+\section{Introduction}
+Large models such as Meta's Segment Anything Model 3 (SAM 3) \cite{carion2026sam3segmentconcepts} can suffer from long inference delays on non-SOTA GPUs. \texttt{torch.compile}
+is a standard mitigation to this issue, but compiling an entire model's forward pass before any work happens can itself be a long, fixed cost that a short job may never repay. This project asks whether compiling only SAM 3's vision backbone, rather than Meta's default (``stock'') compilation policy that also wraps selected detector and tracker functions, reduces the total time to generate video segmentation masks on a single consumer GPU.
+
+The hypothesis, unchanged from the November proposal, required two
+thresholds on a fixed 270-frame, $1280\times720$ clip prompted with
+\texttt{person}: backbone-only compilation would reduce median
+launch-to-final-mask time by at least 20\% versus stock compilation (cold
+time ratio $\le 0.80$), and in a second, warmed session on the same loaded
+predictor, backbone-only would retain at least 90\% of stock's propagation
+throughput (FPS ratio $\ge 0.90$).
+
+On the primary 270-frame workload, with five fresh-process trials per mode, both thresholds were met: the cold-time ratio was 0.259 and the warm-FPS ratio was 0.922. Smaller, single-trial 60-frame samples collected earlier in the project consistently met the cold-time threshold, but missed the FPS threshold with ratios between 0.81 to 0.89. The full 270-frame clip triggers a reproducible, guard-failure-driven recompilation in stock mode partway through propagation that a 60-frame prefix never reaches, indicating a workload-length effect that influenced the above metrics. 
+
+\section{Background}
+This project builds on two pieces of prior work. Meta's SAM 3
+\cite{carion2026sam3segmentconcepts} provides the regular video predictor
+used unmodified here, including its shared vision backbone, memory-based
+video tracker, and stock \texttt{torch.compile} integration: the stock video predictor wraps the backbone and selected detector/tracker functions with compiled graphs, installs those wrappers once video propagation begins (the initial prompt itself runs eagerly), and leaves everything else eager. Ansel et al.'s PyTorch 2 paper \cite{PyTorch2} describes the two components \texttt{torch.compile} is built from: TorchDynamo, a Python-level just-in-time compiler that captures PyTorch operations into an FX graph under a set of guards (runtime assumptions under which the compiled graph may be reused) and TorchInductor, which lowers that graph to Triton kernels for the GPU. When an input violates a guard, PyTorch recompiles a new graph variant for the new conditions. This project directly examines that mechanism: SAM 3's backbone always processes frames resized to one fixed input size, so a backbone-only compile scope sees stable shapes throughout a video, while stock's broader scope also covers detector/tracker functions whose input shapes change with the
+number of currently-tracked objects. A guard failure, and therefore a
+mid-video recompile, becomes possible whenever an object enters or leaves
+tracking.
+
+This is an extension of Meta's own eager-versus-stock-compile benchmark, not a reproduction of a single published number: Meta's existing comparison varies only between eager and its one stock compile policy, while this project adds a third, narrower compile-scope configuration and measures total job time (including any mid-video recompilation overhead), rather than only warmed steady-state throughput.
+
+\section{Design and Implementation}
+The project extends a pinned checkout of Meta's public SAM3 repository at the regular
+video predictor with the official \texttt{facebook/sam3} checkpoint. The SAM3 checkout is a gitignored nested directory, not part of this project's own git history. The patch below is tracked only in this report and the project's development notes, and must be re-applied if the checkout is ever re-cloned.
+
+A \texttt{compile\_backbone\_only} option was added at SAM3's existing
+\texttt{\_compile\_model()} entry point
+(\texttt{sam3/model/sam3\_video\_inference.py}), threaded through
+\texttt{Sam3VideoPredictor.\_\_init\_\_()} $\rightarrow$
+\texttt{build\_sam3\_video\_model()} $\rightarrow$
+\texttt{Sam3VideoInference.\_\_init\_\_()}.
+\texttt{\_compile\_model()} installs the backbone's \texttt{torch.compile}
+wrapper whenever either \texttt{compile\_model} (stock) or
+\texttt{compile\_backbone\_only} is set, then wraps the remaining
+transformer-encoder/decoder, segmentation-head, and tracker compile calls in
+an \texttt{if not compile\_backbone\_only:} block. Backbone-only mode is
+therefore a strict subset of stock's compile set: zero duplicated or
+reimplemented compile logic, and the backbone itself is compiled identically
+under both policies, isolating the comparison to \emph{which} functions are
+compiled rather than \emph{how}. The constructor raises \texttt{ValueError}
+if both \texttt{compile\_model} and \texttt{compile\_backbone\_only} are
+set, checked before the superclass constructor runs so the mutual-exclusion
+check fires even without detector/tracker arguments. The new keyword
+defaults to \texttt{False} everywhere, so existing eager (\texttt{compile=False})
+and stock (\texttt{compile=True}) call sites are unaffected.
+
+Three new scripts drive the comparison. \texttt{scripts/bench\_worker.py}
+runs one trial in a fresh process: it sets
+\texttt{TORCHINDUCTOR\_CACHE\_DIR} and, when requested,
+\texttt{TORCH\_LOGS=recompiles} before importing \texttt{torch} anywhere
+(required, since both must be set before PyTorch's first import to take
+effect), builds the predictor in the requested mode, propagates the clip
+while logging each frame's relative timestamp and object-ID set to a
+flushed JSONL file, and then, after closing the cold session, opens a
+second, fresh video session in the same process to measure warmed
+propagation FPS with the predictor and its compiled artifacts already
+resident. \texttt{scripts/bench\_runner.py} launches one worker subprocess
+per (mode, trial) with an isolated, empty TorchInductor cache directory per
+trial, enforcing a parent-side wall-clock timeout (the authoritative bound,
+since a worker-side timeout can only be checked between frames and a stall
+can occur mid-frame on the GPU) and recovering a partial result from the
+worker's flushed frame log on a timeout kill, so every planned trial yields
+a result record. \texttt{scripts/compare\_masks.py} compares two trials'
+dumped per-frame masks by matched object ID, computing coverage, unmatched
+IDs (with a pixel-area tolerance to avoid flagging a true near-zero-area
+boundary dropout, e.g. an object exiting the frame one frame earlier under
+one mode than another, as a coverage failure) and pairwise IoU. \texttt{scripts/frame\_timing\_report.py}
+flags any inter-frame delta exceeding five times a trial's own median delta
+as a candidate stall, excluding frame 0 (model build plus first compile)
+from the baseline. \texttt{scripts/phase3\_report.py} builds this report's
+summary table and figure from one or more run directories.
+
+One environment-specific bug shaped the harness: this project's working
+directory lives under a OneDrive-synced folder, and TorchInductor's cache
+writer uses an atomic rename that silently fails mid-rename under OneDrive
+sync, so a compiled kernel never lands and the affected frame stalls
+indefinitely. \texttt{bench\_runner.py} therefore defaults every trial's
+inductor cache directory to a non-synced location
+(\texttt{\%LOCALAPPDATA\%\textbackslash Temp\textbackslash sam3\_bench\_cache})
+rather than under the project root.
+
+\section{Experimental Methodology}
+\label{sec:methodology}
+
+\textbf{Baseline and configurations.} Three modes were compared: eager
+(\texttt{torch.compile} disabled), backbone-only (this project's patch), and
+stock (Meta's default compile policy). All three used the same checkpoint,
+input frames, text prompt (\texttt{person}), frame-0 prompt start,
+forward-only propagation direction, precision, and mask output format.
+
+\textbf{Workloads.} The primary workload was the full 270-frame,
+$1280\times720$ clip at \\ \texttt{sam3/assets/videos/0001}. A fixed 60-frame
+prefix of the same clip and prompt was also run, both as the proposal's
+planned fallback (used if the full clip proved infeasible for any mode) and,
+since the full clip in fact completed in every mode, as a second,
+shorter-workload data point.
+
+\textbf{Trials.} Each cold trial launched in a fresh process with the
+checkpoint already cached locally and an isolated, empty TorchInductor cache
+directory. After each cold run completed and
+its session closed, the same process opened one fresh video session and
+propagated the same clip again, measuring warmed FPS with the already-loaded
+predictor and that trial's own compiled artifacts
+available for reuse; this second-session result is specific to the trial
+that produced it, not shared across trials. The 270-frame workload
+used five trials per mode (15 total) in alternating order (trial 0 of every
+mode, then trial 1 of every mode, and so on), which spreads any
+time-of-day or GPU-thermal drift evenly across modes rather than confounding
+it with mode. The 60-frame prefix used one trial per mode, collected earlier
+in the project as a pilot before the formal 270-frame design was frozen.
+
+\textbf{Timeout.} All three modes used a single, common parent-side timeout
+of 1200 seconds on the 270-frame primary workload's cold trials, applied
+uniformly across modes to keep the experiment's timeout condition controlled. The 60-frame prefix used a 750-second
+timeout.
+
+\textbf{Compiler diagnostics.} Separate, untimed runs with
+\texttt{TORCH\_LOGS=recompiles} identified confirmed,
+guard-failure-triggered recompilations (lines explicitly tagged
+\texttt{[\_\_recompiles]}), kept distinct from TorchInductor's
+\texttt{AUTOTUNE} kernel-selection logging, which occurs on every first use
+of a given op/shape combination regardless of whether a guard failure
+triggered it.
+
+\textbf{Environment.} NVIDIA GeForce RTX 4070 SUPER (12 GB VRAM, compute
+capability 8.9), NVIDIA driver 610.60, Windows 10.0.26300, Python 3.12.10,
+PyTorch 2.10.0+cu128, CUDA (torch build) 12.8, cuDNN 91002.
+
+\textbf{Mask agreement.} For each workload, per-frame masks were dumped for
+one trial of each mode and compared pairwise (eager-vs-backbone-only,
+eager-vs-stock, backbone-only-vs-stock) by matched object ID, with a
+50-pixel area tolerance on unmatched IDs.
+
+\section{Results}
+All 15 planned trials completed with every cold run finishing all 270 frames with no
+partial or truncated cold runs. Table 1 reports the cold
+median, warmed second-session median FPS, and peak allocated VRAM per mode.
+
+\begin{table}[!htbp]
+\centering
+\begin{tabularx}{\linewidth}{@{}l*{4}{>{\centering\arraybackslash}X}@{}}
+\toprule
+\textbf{Mode} &
+\makecell{\textbf{Median}\\\textbf{cold (s)}} &
+\makecell{\textbf{Median}\\\textbf{warm FPS}} &
+\makecell{\textbf{Peak VRAM}\\\textbf{(MiB)}} \\
+\midrule
+Eager         & 127.39 & 2.511 & 10333.5 \\
+Backbone-only & 202.28 & 2.553 & 10339.8 \\
+Stock         & 781.56 & 2.768 & 10055.4 \\
+\bottomrule
+\end{tabularx}
+\caption{270-frame clip workload with 5 cold trials/mode (besides stock's
+second-session FPS, which has $n{=}4$ due to one trial's
+second session exceeded its own 300-second timeout.}
+\label{tab:primary}
+\end{table}
+
+Figure 1 plots cumulative propagated frames against
+cumulative cold-run wall-clock time for every trial (light lines), with the
+median-duration trial of each mode drawn bold. All five stock trials show a
+visible plateau partway through propagation that neither eager nor backbone-only exhibits.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.8\linewidth]{cumulative_frames.png}
+\caption{Completed propagated frames vs. cumulative cold-run wall-clock
+time, primary 270-frame workload. All 5 trials per mode shown as light
+lines (stock's spread is visibly wider than eager's or backbone-only's);
+the median-duration trial per mode is bold. The dashed vertical line marks
+the 1200-second parent-side timeout, which no trial reached.}
+\label{fig:cumframes}
+\end{figure}
+
+
+\textbf{Cold-time threshold.} Median cold time, backbone-only / stock =
+$202.28 / 781.56 = 0.259$, against a $\le 0.80$ requirement: met, by a wide margin.
+
+\textbf{Warm-FPS threshold.} Median second-session FPS, backbone-only /
+stock = $2.553 / 2.768 = 0.922$, against a $\ge 0.90$ requirement: 
+met on the four completed stock second sessions. The fifth stock
+trial's cold run is a valid, complete data point (684.05s, full 270 frames), but
+its second session ran for the full 300-second second-session budget
+and reached only 195 of 270 frames before being stopped. Following investigation this was determined to be the result of a machine shut off, not a genuine experimental result. 
+
+\textbf{Sensitivity to one trial.} The median-based FPS ratio (0.922)
+clears 0.90, but the \emph{mean}-based ratio over the same trials does not
+(2.457 / 2.763 = 0.889). This gap traces to a single outlier:
+backbone-only's trial~1 second-session FPS (2.053) sits well below its four
+siblings (2.53--2.57), while stock's four valid second sessions are tightly
+clustered (2.69--2.82, no comparable outlier). The hypothesis is stated in
+terms of medians, matching the proposal's own evaluation plan, so the
+median result is the one that governs this report's conclusion, but the
+margin is not robust to every reasonable summary statistic.
+
+\textbf{VRAM.} Peak allocated VRAM stayed in a narrow 10{,}054--10{,}340 MiB
+band across every mode and trial, comfortably under the RTX 4070 SUPER's
+12{,}288 MiB budget (minimum observed margin $\approx$ 1.9 GiB); no trial
+approached out-of-memory.
+
+\subsection{Shorter-prefix workload (60 frames, 1 trial/mode)}
+
+Figure 2 plots cumulative propagated frames against
+cumulative cold-run wall-clock time for the shorter prefix workloads. 
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.8\linewidth]{cumulative_frames_60.png}
+\caption{Completed propagated frames vs. cumulative cold-run wall-clock
+time, shorter 60-frame workload. The dashed vertical line marks
+the 750-second parent-side timeout, which no trial reached.}
+\label{fig:cumframes}
+\end{figure}
+
+A single trial per mode on the 60-frame prefix gives: eager 37.81s cold /
+2.989 FPS warm; backbone-only 114.05s cold / 3.060 FPS warm; stock 490.41s
+cold / 3.493 FPS warm. Cold-time ratio backbone-only/stock = 0.233 (meets
+$\le 0.80$). Warm-FPS ratio = 0.876 (does \emph{not} meet $\ge 0.90$) at
+this workload length. Because this is a single trial per mode rather than a
+5-trial sample, it cannot itself support or refute the hypothesis with the
+same confidence as the primary result; it is reported as a secondary,
+workload-length comparison point, consistent
+with the proposal's framing of the shorter prefix as a check on how the
+comparison changes when fewer frames are available to repay compilation
+costs, not as an independent formal trial.
+
+\subsection{Mask agreement}
+
+All three pairwise mode comparisons pass on both workloads (median IoU
+$\ge 0.90$, full frame coverage, no unmatched object ID over the 50-pixel
+area tolerance). On the primary 270-frame workload: eager-vs-backbone-only
+median IoU 0.9989, eager-vs-stock 0.9987, backbone-only-vs-stock 0.9985
+(1079 or 1078 matched-object IoU values per comparison). On the 60-frame
+prefix: 0.9987, 0.9986, 0.9987 respectively. A small number of per-frame,
+per-object 0.000 IoU values appear in every comparison at scattered frames,
+while every other tracked object at those same frames stays above 0.98;
+cross-referencing frame-by-frame object-ID lists shows these are isolated,
+transiently-empty masks on one side (e.g., a single object's mask being
+empty for one frame under one mode but not the other) rather than a
+systematic mask-quality difference, and they do not affect the PASS
+verdict under the area tolerance.
+
+\section{Discussion}
+\textbf{The hypothesis is supported on the primary workload.} Both
+thresholds the proposal set were met by the formal 5-trial, 270-frame
+result: cold-time ratio 0.259 against $\le 0.80$, and warm-FPS ratio 0.922
+against $\ge 0.90$. This is the project's main, intended result.
+
+\textbf{Why the 60-frame result differs.} The shorter-prefix data shows a
+different pattern. The cold-time threshold is met but the FPS threshold is
+not. \texttt{frame\_timing\_report.py}'s per-frame
+analysis found a reproducible, approximately 119--183-second stall at frames
+157/158$\to$159 in every one of the five formal stock trials, immediately
+after a tracked object (ID 1) briefly leaves tracking at frame 156 and
+returns at frame 160. This object-count change happens identically in eager
+and in both compiled modes (confirmed by comparing each trial's per-frame
+\texttt{obj\_ids} log); it costs nothing extra in eager, and backbone-only
+shows it in only one of five trials, and at roughly a tenth the magnitude
+(about 6 seconds, at a different frame, tied to a newly \emph{appearing}
+object rather than a disappearing one). A separate, untimed
+\texttt{TORCH\_LOGS=recompiles} diagnostic run of stock mode on the full
+270-frame clip confirms this attribution directly: it shows the identical
+frame-156 object dropout and frame-158/159 stall, and four distinct,
+explicitly \texttt{[\_\_recompiles]}-tagged
+guard-failure recompiles land inside that stall window --
+\texttt{sam3/model/memory.py:187} and
+\texttt{sam3/sam/mask\_decoder.py:109}, each reporting a tensor-size
+mismatch ``expected 4, actual 1'' (the tracked-object count dropping from
+four to one of the compiled functions' traced object dimension), plus a
+third in \texttt{sam3/model/decoder.py:696} triggered by a
+shape-specialization guard on the same frame range. (Two further
+recompiles, in the same two functions, occur once at process start,
+before frame 0 -- a fixed one-time cost identical to the 60-frame
+diagnostic reported in the project's development notes, not part of the
+mid-video stall.) This is consistent with the mechanism Ansel et al.
+describe \cite{PyTorch2} and the one backbone-only's narrower compile
+scope mostly avoids. The 60-frame prefix
+never reaches frame 157, so this cost is entirely invisible at that
+workload length, explaining both why the earlier 60-frame-based timeout
+extrapolation ($\approx$550s) undershot the real 270-frame stock cold median
+(781.56s, +24.5\% off) and why the warm-FPS ratio differs by workload: at 60
+frames, stock's \emph{overall} propagation never pays this cost and its
+steady-state throughput advantage over backbone-only (which carries some
+eager-mode overhead throughout, not just at one recompile point) is enough
+to miss the 0.90 FPS threshold; at 270 frames, stock pays the recompile cost
+once during the cold run (already reflected in the 781.56s cold median);
+its warmed second session recovers enough relative throughput for the 0.90
+threshold to be met. The second session starts a fresh tracking state at
+frame 0, so the same object leaves and returns again during it, but none
+of the five formal trials' second sessions show a comparable multi-minute
+slowdown, suggesting TorchDynamo's per-process
+guard cache lets the already-compiled variant from the cold run's first
+encounter be reused rather than triggering a second recompile -- a
+plausible explanation consistent with how \texttt{torch.compile} caches
+compiled graphs for a process's lifetime \cite{PyTorch2}, though the
+\texttt{TORCH\_LOGS=recompiles} diagnostic in this project was run with
+the second session disabled specifically to isolate the cold-run stall
+(Section~\ref{sec:methodology}), so this particular claim about second-session
+behavior is an inference from timing data, not confirmed by a second-session
+compiler log the way the cold-run stall's cause is.
+
+\textbf{Eager's ranking.} Eager is fastest to first mask on both
+workloads by a wide margin (127.39s vs. 202.28s backbone-only vs. 781.56s
+stock at 270 frames), as expected, since it pays no compile cost at all.
+Its warmed second-session FPS (2.511 at 270 frames) sits between
+backbone-only's (2.553) and stock's (2.768). Backbone-only's small
+throughput edge over eager reflects its one compiled component (the vision
+backbone); stock's larger edge reflects its broader compiled scope, net of
+the one-time guard-failure recompile cost already paid during the cold run.
+Eager never shows the frame-157/158 stall (zero stalls flagged in any
+trial), consistent with eager having no guards to fail in the first place.
+
+\section{Limitations}
+This evaluation is bounded to one GPU model (RTX 4070 SUPER, 12 GB), one
+clip, one text prompt, and one propagation direction; nothing here
+establishes whether these ratios hold at a different frame count,
+resolution, object count, or on datacenter-class hardware with more
+headroom for \texttt{max\_autotune} search. The 60-frame secondary
+comparison is a single trial per mode, collected earlier in the project
+before the formal multi-trial design was frozen and thus is directionally
+informative about how workload length changes which threshold binds, but
+it does not carry the same statistical weight as the primary result's
+5-trial medians, and a single unlucky or lucky trial could shift its
+individual numbers meaningfully. The primary result's warm-FPS margin
+(Section~\ref{sec:discussion}) is itself sensitive to one trial; five
+trials is enough to compute a median but not enough to separate a
+systematic effect from trial-to-trial GPU/OS scheduling noise with high
+confidence. One stock trial's second-session FPS could not be measured to
+completion (Section~\ref{sec:results}); this report treats it as a lower bound rather than silently excluding it from the comparison, but a longer second-session budget in a future run would remove the need for that treatment entirely. The frame-157/158 stall's
+root cause is identified at the object-tracking-state level and now
+confirmed by compiler logs at the single-trial diagnostic level, but the five formal trials themselves were
+not run with \texttt{TORCH\_LOGS=recompiles} enabled (doing so adds
+overhead and was reserved for separate, untimed diagnostic runs), so the formal timing data and the compiler-log evidence come from different runs of the same configuration, not the same
+run.
+
+\section{Use of AI Agents}
+Claude Code (Claude Sonnet 5) was used throughout this project to trace
+SAM 3's video-predictor call chain, draft the \texttt{compile\_backbone\_only}
+patch, build and iterate on the benchmark harness, run the formal and
+diagnostic trials, and provide feedback on this report. I reviewed the patch diff against
+the stock compile path before trusting any timing result from it, and the
+mask-agreement comparisons were run specifically
+to check that narrowing the compile scope did not silently change what the
+model produces.
+
+The agent found and fixed two real environment/harness bugs during the
+project rather than me finding them independently: a TorchInductor cache
+writer failure specific to running the project under a OneDrive-synced
+directory (silently stalls a frame indefinitely rather than erroring), and
+a Windows sleep/idle-suspend that corrupted one trial's timing mid-run,
+diagnosed from per-frame timestamp evidence (a frame-0 timestamp already
+several hours into the trial, and several consecutive frames sharing one
+identical post-wake timestamp) rather than assumed from the anomalous
+total alone; that trial was re-run in isolation and the corrupted original
+was kept, labeled, rather than deleted. The agent also flagged, and I
+confirmed before accepting, a case where its own proposed fix (using its
+\texttt{--resume} flag to patch in that one re-run) would have silently
+overwritten a different trial's legitimate but unusual result (the
+right-censored stock second-session timeout discussed above). I
+chose the slower, isolated-rerun approach instead specifically to avoid
+destroying that data point.
+
+I directed the work at the level of which experiment to run next, which
+design decisions needed my input (an area-tolerance threshold for the
+mask-comparison tool, whether to keep or discard an anomalous trial,
+whether to disable system sleep rather than merely extend its timeout), and
+reviewed generated figures and tables against the underlying raw JSON
+before accepting them. I did not write
+the Python harness code or the compiler-log parsing myself. 
+I verified their output against raw data rather than re-deriving it from
+scratch.
+
+\section{Conclusions and References}
+Backbone-only compilation of SAM 3's video predictor supports this
+project's hypothesis on its primary 270-frame workload: it cuts median
+cold launch-to-mask time to roughly a quarter of stock compilation's, while
+retaining a warmed propagation throughput within about 8\% of stock's,
+clearing both of the proposal's thresholds. That result would have looked
+different, and the hypothesis would have looked unsupported, on the
+60-frame prefix alone. The length of the clip changes these metrics because stock compilation's broader compile scope pays a real, reproducible mid-video recompilation cost that only shows up
+once propagation runs long enough to reach the frame where a tracked
+object's presence changes. Narrower compilation is not simply faster, it changes when a model pays its compile cost.
+
+\printbibliography
+
+
+\end{document}

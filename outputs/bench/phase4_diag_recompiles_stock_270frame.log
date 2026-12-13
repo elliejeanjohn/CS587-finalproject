@@ -1,0 +1,239 @@
+C:\Users\Ellie\OneDrive\Fall 2026 classes\CS 587\CS587-finalproject\.venv\Lib\site-packages\timm\models\layers\__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+[0m[32mINFO 2026-12-12 15:39:34,659 12708 sam3_video_predictor.py: 122:[0m using the following GPU IDs: [0]
+[0m[32mINFO 2026-12-12 15:39:34,782 12708 sam3_video_predictor.py: 138:[0m 
+
+
+	*** START loading model on all ranks ***
+
+
+[0m[32mINFO 2026-12-12 15:39:34,782 12708 sam3_video_predictor.py: 140:[0m loading model on rank=0 with world_size=1 -- this could take a while ...
+[0m[32mINFO 2026-12-12 15:39:39,991 12708 sam3_video_base.py: 354:[0m setting max_num_objects=10000 and num_obj_for_compile=16
+[0m[32mINFO 2026-12-12 15:39:43,737 12708 sam3_video_predictor.py: 142:[0m loading model on rank=0 with world_size=1 -- DONE locally
+[0m[32mINFO 2026-12-12 15:39:43,737 12708 sam3_video_predictor.py: 153:[0m 
+
+
+	*** DONE loading model on all ranks ***
+
+
+frame loading (image folder) [rank=0]:   0%|          | 0/270 [00:00<?, ?it/s]frame loading (image folder) [rank=0]:   1%|1         | 4/270 [00:00<00:07, 34.41it/s]frame loading (image folder) [rank=0]:   3%|2         | 8/270 [00:00<00:07, 36.79it/s]frame loading (image folder) [rank=0]:   5%|4         | 13/270 [00:00<00:06, 38.39it/s]frame loading (image folder) [rank=0]:   7%|6         | 18/270 [00:00<00:06, 40.09it/s]frame loading (image folder) [rank=0]:   9%|8         | 23/270 [00:00<00:06, 39.24it/s]frame loading (image folder) [rank=0]:  10%|#         | 27/270 [00:00<00:06, 38.78it/s]frame loading (image folder) [rank=0]:  12%|#1        | 32/270 [00:00<00:06, 39.64it/s]frame loading (image folder) [rank=0]:  14%|#3        | 37/270 [00:00<00:05, 40.68it/s]frame loading (image folder) [rank=0]:  16%|#5        | 42/270 [00:01<00:05, 40.70it/s]frame loading (image folder) [rank=0]:  17%|#7        | 47/270 [00:01<00:05, 41.45it/s]frame loading (image folder) [rank=0]:  19%|#9        | 52/270 [00:01<00:05, 41.36it/s]frame loading (image folder) [rank=0]:  21%|##1       | 57/270 [00:01<00:05, 41.14it/s]frame loading (image folder) [rank=0]:  23%|##2       | 62/270 [00:01<00:04, 42.02it/s]frame loading (image folder) [rank=0]:  25%|##4       | 67/270 [00:01<00:04, 41.43it/s]frame loading (image folder) [rank=0]:  27%|##6       | 72/270 [00:01<00:04, 41.32it/s]frame loading (image folder) [rank=0]:  29%|##8       | 77/270 [00:01<00:04, 40.85it/s]frame loading (image folder) [rank=0]:  30%|###       | 82/270 [00:02<00:04, 40.90it/s]frame loading (image folder) [rank=0]:  32%|###2      | 87/270 [00:02<00:04, 39.30it/s]frame loading (image folder) [rank=0]:  34%|###4      | 92/270 [00:02<00:04, 39.77it/s]frame loading (image folder) [rank=0]:  36%|###5      | 97/270 [00:02<00:04, 40.76it/s]frame loading (image folder) [rank=0]:  38%|###7      | 102/270 [00:02<00:04, 40.46it/s]frame loading (image folder) [rank=0]:  40%|###9      | 107/270 [00:02<00:04, 40.14it/s]frame loading (image folder) [rank=0]:  41%|####1     | 112/270 [00:02<00:03, 40.06it/s]frame loading (image folder) [rank=0]:  43%|####3     | 117/270 [00:02<00:03, 41.37it/s]frame loading (image folder) [rank=0]:  45%|####5     | 122/270 [00:03<00:03, 41.48it/s]frame loading (image folder) [rank=0]:  47%|####7     | 127/270 [00:03<00:03, 42.32it/s]frame loading (image folder) [rank=0]:  49%|####8     | 132/270 [00:03<00:03, 42.80it/s]frame loading (image folder) [rank=0]:  51%|#####     | 137/270 [00:03<00:03, 42.09it/s]frame loading (image folder) [rank=0]:  53%|#####2    | 142/270 [00:03<00:03, 42.21it/s]frame loading (image folder) [rank=0]:  54%|#####4    | 147/270 [00:03<00:02, 42.09it/s]frame loading (image folder) [rank=0]:  56%|#####6    | 152/270 [00:03<00:02, 41.35it/s]frame loading (image folder) [rank=0]:  58%|#####8    | 157/270 [00:03<00:02, 40.96it/s]frame loading (image folder) [rank=0]:  60%|######    | 162/270 [00:03<00:02, 41.66it/s]frame loading (image folder) [rank=0]:  62%|######1   | 167/270 [00:04<00:02, 41.69it/s]frame loading (image folder) [rank=0]:  64%|######3   | 172/270 [00:04<00:02, 41.31it/s]frame loading (image folder) [rank=0]:  66%|######5   | 177/270 [00:04<00:02, 41.11it/s]frame loading (image folder) [rank=0]:  67%|######7   | 182/270 [00:04<00:02, 41.29it/s]frame loading (image folder) [rank=0]:  69%|######9   | 187/270 [00:04<00:02, 41.41it/s]frame loading (image folder) [rank=0]:  71%|#######1  | 192/270 [00:04<00:01, 41.08it/s]frame loading (image folder) [rank=0]:  73%|#######2  | 197/270 [00:04<00:01, 41.17it/s]frame loading (image folder) [rank=0]:  75%|#######4  | 202/270 [00:04<00:01, 41.00it/s]frame loading (image folder) [rank=0]:  77%|#######6  | 207/270 [00:05<00:01, 41.14it/s]frame loading (image folder) [rank=0]:  79%|#######8  | 212/270 [00:05<00:01, 40.09it/s]frame loading (image folder) [rank=0]:  80%|########  | 217/270 [00:05<00:01, 40.88it/s]frame loading (image folder) [rank=0]:  82%|########2 | 222/270 [00:05<00:01, 42.06it/s]frame loading (image folder) [rank=0]:  84%|########4 | 227/270 [00:05<00:01, 42.26it/s]frame loading (image folder) [rank=0]:  86%|########5 | 232/270 [00:05<00:00, 43.31it/s]frame loading (image folder) [rank=0]:  88%|########7 | 237/270 [00:05<00:00, 43.29it/s]frame loading (image folder) [rank=0]:  90%|########9 | 242/270 [00:05<00:00, 43.96it/s]frame loading (image folder) [rank=0]:  91%|#########1| 247/270 [00:05<00:00, 43.66it/s]frame loading (image folder) [rank=0]:  93%|#########3| 252/270 [00:06<00:00, 43.47it/s]frame loading (image folder) [rank=0]:  95%|#########5| 257/270 [00:06<00:00, 44.12it/s]frame loading (image folder) [rank=0]:  97%|#########7| 262/270 [00:06<00:00, 43.56it/s]frame loading (image folder) [rank=0]:  99%|#########8| 267/270 [00:06<00:00, 44.04it/s]frame loading (image folder) [rank=0]: 100%|##########| 270/270 [00:06<00:00, 41.45it/s]
+[0m[32mINFO 2026-12-12 15:39:50,997 12708 sam3_base_predictor.py: 167:[0m started new session d9ef1672-9e1b-4372-900b-3904f08cb46d
+C:\Users\Ellie\OneDrive\Fall 2026 classes\CS 587\CS587-finalproject\.venv\Lib\site-packages\triton\knobs.py:524: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+propagate_in_video:   0%|          | 0/270 [00:00<?, ?it/s]W1212 15:40:13.981000 12708 Lib\site-packages\torch\_inductor\utils.py:1679] [0/0] Not enough SMs to use max_autotune_gemm mode
+C:\Users\Ellie\OneDrive\Fall 2026 classes\CS 587\CS587-finalproject\.venv\Lib\site-packages\torch\_inductor\select_algorithm.py:3464: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()
+  current_size = base.storage().size()
+Autotune Choices Stats:
+{"num_choices": 2, "num_triton_choices": 0, "best_kernel": "bias_addmm", "best_time": 0.016383999958634377}
+AUTOTUNE addmm(8x256, 8x256, 256x256)
+strides: [0, 1], [256, 1], [1, 256]
+dtypes: torch.bfloat16, torch.bfloat16, torch.bfloat16
+  bias_addmm 0.0164 ms 100.0% 
+  addmm 0.0205 ms 80.0% 
+SingleProcess AUTOTUNE benchmarking takes 0.1059 seconds and 0.0000 seconds precompiling for 2 choices
+Autotune Choices Stats:
+{"num_choices": 2, "num_triton_choices": 0, "best_kernel": "bias_addmm", "best_time": 0.014336000196635723}
+AUTOTUNE addmm(8x128, 8x256, 256x128)
+strides: [0, 1], [256, 1], [1, 256]
+dtypes: torch.bfloat16, torch.bfloat16, torch.bfloat16
+  bias_addmm 0.0143 ms 100.0% 
+  addmm 0.0195 ms 73.7% 
+SingleProcess AUTOTUNE benchmarking takes 0.1107 seconds and 0.0000 seconds precompiling for 2 choices
+Autotune Choices Stats:
+{"num_choices": 2, "num_triton_choices": 0, "best_kernel": "addmm", "best_time": 0.021503999829292297}
+AUTOTUNE addmm(5184x128, 5184x256, 256x128)
+strides: [0, 1], [256, 1], [1, 256]
+dtypes: torch.bfloat16, torch.bfloat16, torch.bfloat16
+  addmm 0.0215 ms 100.0% 
+  bias_addmm 0.0573 ms 37.5% 
+SingleProcess AUTOTUNE benchmarking takes 0.0875 seconds and 0.0000 seconds precompiling for 2 choices
+Autotune Choices Stats:
+{"num_choices": 2, "num_triton_choices": 0, "best_kernel": "bias_addmm", "best_time": 0.006144000217318535}
+AUTOTUNE addmm(1x32, 1x256, 256x32)
+strides: [0, 1], [256, 1], [1, 256]
+dtypes: torch.bfloat16, torch.bfloat16, torch.bfloat16
+  bias_addmm 0.0061 ms 100.0% 
+  addmm 0.0061 ms 100.0% 
+SingleProcess AUTOTUNE benchmarking takes 0.0651 seconds and 0.0000 seconds precompiling for 2 choices
+Autotune Choices Stats:
+{"num_choices": 2, "num_triton_choices": 0, "best_kernel": "bias_addmm", "best_time": 0.05939200147986412}
+AUTOTUNE addmm(20736x256, 20736x256, 256x256)
+strides: [0, 1], [256, 1], [1, 256]
+dtypes: torch.bfloat16, torch.bfloat16, torch.bfloat16
+  bias_addmm 0.0594 ms 100.0% 
+  addmm 0.0829 ms 71.6% 
+SingleProcess AUTOTUNE benchmarking takes 0.0664 seconds and 0.0000 seconds precompiling for 2 choices
+Autotune Choices Stats:
+{"num_choices": 2, "num_triton_choices": 0, "best_kernel": "bias_addmm", "best_time": 0.03993599861860275}
+AUTOTUNE addmm(20736x64, 20736x256, 256x64)
+strides: [0, 1], [256, 1], [1, 256]
+dtypes: torch.bfloat16, torch.bfloat16, torch.bfloat16
+  bias_addmm 0.0399 ms 100.0% 
+  addmm 0.0471 ms 84.8% 
+SingleProcess AUTOTUNE benchmarking takes 0.0584 seconds and 0.0010 seconds precompiling for 2 choices
+V1212 15:41:58.372000 12708 Lib\site-packages\torch\_dynamo\guards.py:4514] [1/1] [__recompiles] Recompiling function forward in C:\Users\Ellie\OneDrive\Fall 2026 classes\CS 587\CS587-finalproject\scripts\..\sam3\sam3\model\memory.py:187
+V1212 15:41:58.372000 12708 Lib\site-packages\torch\_dynamo\guards.py:4514] [1/1] [__recompiles]     triggered by the following guard failure(s):
+V1212 15:41:58.372000 12708 Lib\site-packages\torch\_dynamo\guards.py:4514] [1/1] [__recompiles]     - 1/0: tensor 'masks' size mismatch at index 2. expected 1008, actual 1152
+propagate_in_video:   0%|          | 1/270 [02:14<10:03:16, 134.56s/it]C:\Users\Ellie\OneDrive\Fall 2026 classes\CS 587\CS587-finalproject\.venv\Lib\site-packages\torch\_inductor\lowering.py:2156: UserWarning: Torchinductor does not support code generation for complex operators. Performance may be worse than eager.
+  warnings.warn(
+Autotune Choices Stats:
+{"num_choices": 2, "num_triton_choices": 0, "best_kernel": "bias_addmm", "best_time": 0.506879985332489}
+AUTOTUNE addmm(5184x3072, 5184x1024, 1024x3072)
+strides: [0, 1], [1024, 1], [1, 1024]
+dtypes: torch.bfloat16, torch.bfloat16, torch.bfloat16
+  bias_addmm 0.5069 ms 100.0% 
+  addmm 0.5734 ms 88.4% 
+SingleProcess AUTOTUNE benchmarking takes 0.3212 seconds and 0.0000 seconds precompiling for 2 choices
+Autotune Choices Stats:
+{"num_choices": 2, "num_triton_choices": 0, "best_kernel": "bias_addmm", "best_time": 0.20377600193023682}
+AUTOTUNE addmm(82944x256, 82944x256, 256x256)
+strides: [0, 1], [256, 1], [1, 256]
+dtypes: torch.bfloat16, torch.bfloat16, torch.bfloat16
+  bias_addmm 0.2038 ms 100.0% 
+  addmm 0.3612 ms 56.4% 
+SingleProcess AUTOTUNE benchmarking takes 0.1097 seconds and 0.0000 seconds precompiling for 2 choices
+Autotune Choices Stats:
+{"num_choices": 2, "num_triton_choices": 0, "best_kernel": "bias_addmm", "best_time": 0.0942080020904541}
+AUTOTUNE addmm(20736x256, 20736x512, 512x256)
+strides: [0, 1], [512, 1], [1, 512]
+dtypes: torch.bfloat16, torch.bfloat16, torch.bfloat16
+  bias_addmm 0.0942 ms 100.0% 
+  addmm 0.1167 ms 80.7% 
+SingleProcess AUTOTUNE benchmarking takes 0.0744 seconds and 0.0000 seconds precompiling for 2 choices
+Autotune Choices Stats:
+{"num_choices": 2, "num_triton_choices": 0, "best_kernel": "bias_addmm", "best_time": 0.050175998359918594}
+AUTOTUNE addmm(5184x256, 5184x1024, 1024x256)
+strides: [0, 1], [1024, 1], [1, 1024]
+dtypes: torch.bfloat16, torch.bfloat16, torch.bfloat16
+  bias_addmm 0.0502 ms 100.0% 
+  addmm 0.0573 ms 87.5% 
+SingleProcess AUTOTUNE benchmarking takes 0.0768 seconds and 0.0000 seconds precompiling for 2 choices
+Autotune Choices Stats:
+{"num_choices": 2, "num_triton_choices": 0, "best_kernel": "bias_addmm", "best_time": 0.018432000651955605}
+AUTOTUNE addmm(1296x256, 1296x1024, 1024x256)
+strides: [0, 1], [1024, 1], [1, 1024]
+dtypes: torch.bfloat16, torch.bfloat16, torch.bfloat16
+  bias_addmm 0.0184 ms 100.0% 
+  addmm 0.0225 ms 81.8% 
+SingleProcess AUTOTUNE benchmarking takes 0.0620 seconds and 0.0000 seconds precompiling for 2 choices
+Autotune Choices Stats:
+{"num_choices": 2, "num_triton_choices": 0, "best_kernel": "bias_addmm", "best_time": 0.09625600278377533}
+AUTOTUNE addmm(5184x256, 5184x256, 256x256)
+strides: [0, 1], [256, 1], [1, 256]
+dtypes: torch.bfloat16, torch.bfloat16, torch.bfloat16
+  bias_addmm 0.0963 ms 100.0% 
+  addmm 0.1044 ms 92.2% 
+SingleProcess AUTOTUNE benchmarking takes 0.1239 seconds and 0.0000 seconds precompiling for 2 choices
+Autotune Choices Stats:
+{"num_choices": 2, "num_triton_choices": 0, "best_kernel": "bias_addmm", "best_time": 0.011264000087976456}
+AUTOTUNE addmm(200x256, 200x256, 256x256)
+strides: [0, 1], [256, 1], [1, 256]
+dtypes: torch.bfloat16, torch.bfloat16, torch.bfloat16
+  bias_addmm 0.0113 ms 100.0% 
+  addmm 0.0164 ms 68.8% 
+SingleProcess AUTOTUNE benchmarking takes 0.1033 seconds and 0.0000 seconds precompiling for 2 choices
+Autotune Choices Stats:
+{"num_choices": 2, "num_triton_choices": 0, "best_kernel": "bias_addmm", "best_time": 0.009216000325977802}
+AUTOTUNE addmm(201x256, 201x256, 256x256)
+strides: [0, 1], [256, 1], [1, 256]
+dtypes: torch.bfloat16, torch.bfloat16, torch.bfloat16
+  bias_addmm 0.0092 ms 100.0% 
+  addmm 0.0133 ms 69.2% 
+SingleProcess AUTOTUNE benchmarking takes 0.0973 seconds and 0.0000 seconds precompiling for 2 choices
+C:\Users\Ellie\OneDrive\Fall 2026 classes\CS 587\CS587-finalproject\.venv\Lib\site-packages\torch\_functorch\_activation_checkpointing\remat_using_tags_for_fwd_loss_bwd_graph_pass.py:60: UserWarning: remat_using_tags_for_fwd_loss_bwd_graph: Graph has recomputable ops but no backward region. This may indicate a forward-only graph (e.g., from nested compilation) or missing backward annotations. Returning graph unchanged.
+  warnings.warn(
+V1212 15:47:05.167000 12708 Lib\site-packages\torch\_dynamo\guards.py:4514] [0/1] [__recompiles] Recompiling function forward in C:\Users\Ellie\OneDrive\Fall 2026 classes\CS 587\CS587-finalproject\scripts\..\sam3\sam3\sam\mask_decoder.py:109
+V1212 15:47:05.167000 12708 Lib\site-packages\torch\_dynamo\guards.py:4514] [0/1] [__recompiles]     triggered by the following guard failure(s):
+V1212 15:47:05.167000 12708 Lib\site-packages\torch\_dynamo\guards.py:4514] [0/1] [__recompiles]     - 0/0: tensor 'image_embeddings' dtype mismatch. expected BFloat16, actual Float
+Autotune Choices Stats:
+{"num_choices": 2, "num_triton_choices": 0, "best_kernel": "bias_addmm", "best_time": 0.006144000217318535}
+AUTOTUNE addmm(32x256, 32x256, 256x256)
+strides: [0, 1], [256, 1], [1, 256]
+dtypes: torch.bfloat16, torch.bfloat16, torch.bfloat16
+  bias_addmm 0.0061 ms 100.0% 
+  addmm 0.0092 ms 66.7% 
+SingleProcess AUTOTUNE benchmarking takes 0.0442 seconds and 0.0000 seconds precompiling for 2 choices
+Autotune Choices Stats:
+{"num_choices": 2, "num_triton_choices": 0, "best_kernel": "bias_addmm", "best_time": 0.005344000179320574}
+AUTOTUNE addmm(32x128, 32x256, 256x128)
+strides: [0, 1], [256, 1], [1, 256]
+dtypes: torch.bfloat16, torch.bfloat16, torch.bfloat16
+  bias_addmm 0.0053 ms 100.0% 
+  addmm 0.0082 ms 65.2% 
+SingleProcess AUTOTUNE benchmarking takes 0.0488 seconds and 0.0000 seconds precompiling for 2 choices
+Autotune Choices Stats:
+{"num_choices": 2, "num_triton_choices": 0, "best_kernel": "bias_addmm", "best_time": 0.04403200000524521}
+AUTOTUNE addmm(20736x128, 20736x256, 256x128)
+strides: [0, 1], [256, 1], [1, 256]
+dtypes: torch.bfloat16, torch.bfloat16, torch.bfloat16
+  bias_addmm 0.0440 ms 100.0% 
+  addmm 0.0553 ms 79.6% 
+SingleProcess AUTOTUNE benchmarking takes 0.0638 seconds and 0.0000 seconds precompiling for 2 choices
+Autotune Choices Stats:
+{"num_choices": 2, "num_triton_choices": 0, "best_kernel": "bias_addmm", "best_time": 0.005119999870657921}
+AUTOTUNE addmm(4x32, 4x256, 256x32)
+strides: [0, 1], [256, 1], [1, 256]
+dtypes: torch.bfloat16, torch.bfloat16, torch.bfloat16
+  bias_addmm 0.0051 ms 100.0% 
+  addmm 0.0072 ms 71.4% 
+SingleProcess AUTOTUNE benchmarking takes 0.0470 seconds and 0.0000 seconds precompiling for 2 choices
+propagate_in_video:   1%|          | 2/270 [07:57<19:08:55, 257.22s/it]propagate_in_video:   1%|1         | 3/270 [07:57<10:22:32, 139.90s/it]propagate_in_video:   1%|1         | 4/270 [07:58<6:15:43, 84.75s/it]  propagate_in_video:   2%|1         | 5/270 [07:58<3:59:41, 54.27s/it]propagate_in_video:   2%|2         | 6/270 [07:58<2:37:57, 35.90s/it]propagate_in_video:   3%|2         | 7/270 [07:58<1:46:17, 24.25s/it]propagate_in_video:   3%|2         | 8/270 [07:59<1:13:32, 16.84s/it]propagate_in_video:   3%|3         | 9/270 [08:00<50:44, 11.66s/it]  propagate_in_video:   4%|3         | 10/270 [08:00<35:18,  8.15s/it]propagate_in_video:   4%|4         | 11/270 [08:00<24:45,  5.74s/it]propagate_in_video:   4%|4         | 12/270 [08:00<17:30,  4.07s/it]propagate_in_video:   5%|4         | 13/270 [08:01<12:30,  2.92s/it]propagate_in_video:   5%|5         | 14/270 [08:01<09:02,  2.12s/it]propagate_in_video:   6%|5         | 15/270 [08:01<06:38,  1.56s/it]propagate_in_video:   6%|5         | 16/270 [08:02<04:58,  1.17s/it]propagate_in_video:   6%|6         | 17/270 [08:02<03:50,  1.10it/s]propagate_in_video:   7%|6         | 18/270 [08:02<03:01,  1.39it/s]propagate_in_video:   7%|7         | 19/270 [08:02<02:27,  1.70it/s]propagate_in_video:   7%|7         | 20/270 [08:03<02:05,  1.99it/s]propagate_in_video:   8%|7         | 21/270 [08:03<01:48,  2.30it/s]propagate_in_video:   8%|8         | 22/270 [08:03<01:37,  2.55it/s]propagate_in_video:   9%|8         | 23/270 [08:04<01:29,  2.77it/s]propagate_in_video:   9%|8         | 24/270 [08:04<01:23,  2.95it/s]propagate_in_video:   9%|9         | 25/270 [08:04<01:19,  3.09it/s]propagate_in_video:  10%|9         | 26/270 [08:04<01:16,  3.19it/s]propagate_in_video:  10%|#         | 27/270 [08:05<01:14,  3.28it/s]propagate_in_video:  10%|#         | 28/270 [08:05<01:12,  3.34it/s]propagate_in_video:  11%|#         | 29/270 [08:05<01:11,  3.36it/s]propagate_in_video:  11%|#1        | 30/270 [08:06<01:10,  3.40it/s]propagate_in_video:  11%|#1        | 31/270 [08:06<01:10,  3.41it/s]propagate_in_video:  12%|#1        | 32/270 [08:06<01:09,  3.43it/s]propagate_in_video:  12%|#2        | 33/270 [08:06<01:10,  3.35it/s]propagate_in_video:  13%|#2        | 34/270 [08:07<01:09,  3.38it/s]propagate_in_video:  13%|#2        | 35/270 [08:07<01:10,  3.36it/s]propagate_in_video:  13%|#3        | 36/270 [08:07<01:10,  3.34it/s]propagate_in_video:  14%|#3        | 37/270 [08:08<01:09,  3.33it/s]propagate_in_video:  14%|#4        | 38/270 [08:08<01:09,  3.32it/s]propagate_in_video:  14%|#4        | 39/270 [08:08<01:09,  3.31it/s]propagate_in_video:  15%|#4        | 40/270 [08:09<01:09,  3.31it/s]propagate_in_video:  15%|#5        | 41/270 [08:09<01:09,  3.30it/s]propagate_in_video:  16%|#5        | 42/270 [08:09<01:08,  3.31it/s]propagate_in_video:  16%|#5        | 43/270 [08:09<01:08,  3.31it/s]propagate_in_video:  16%|#6        | 44/270 [08:10<01:08,  3.31it/s]propagate_in_video:  17%|#6        | 45/270 [08:11<01:58,  1.89it/s]propagate_in_video:  17%|#7        | 46/270 [08:11<01:43,  2.17it/s]propagate_in_video:  17%|#7        | 47/270 [08:11<01:32,  2.42it/s]propagate_in_video:  18%|#7        | 48/270 [08:12<01:24,  2.62it/s]propagate_in_video:  18%|#8        | 49/270 [08:12<01:20,  2.73it/s]propagate_in_video:  19%|#8        | 50/270 [08:12<01:16,  2.88it/s]propagate_in_video:  19%|#8        | 51/270 [08:13<01:13,  2.96it/s]propagate_in_video:  19%|#9        | 52/270 [08:13<01:12,  3.01it/s]propagate_in_video:  20%|#9        | 53/270 [08:13<01:11,  3.05it/s]propagate_in_video:  20%|##        | 54/270 [08:14<01:10,  3.08it/s]propagate_in_video:  20%|##        | 55/270 [08:14<01:09,  3.10it/s]propagate_in_video:  21%|##        | 56/270 [08:14<01:08,  3.11it/s]propagate_in_video:  21%|##1       | 57/270 [08:15<01:08,  3.13it/s]propagate_in_video:  21%|##1       | 58/270 [08:15<01:07,  3.13it/s]propagate_in_video:  22%|##1       | 59/270 [08:15<01:07,  3.14it/s]propagate_in_video:  22%|##2       | 60/270 [08:16<01:07,  3.13it/s]propagate_in_video:  23%|##2       | 61/270 [08:16<01:06,  3.13it/s]propagate_in_video:  23%|##2       | 62/270 [08:16<01:06,  3.13it/s]propagate_in_video:  23%|##3       | 63/270 [08:16<01:06,  3.14it/s]propagate_in_video:  24%|##3       | 64/270 [08:17<01:05,  3.14it/s]propagate_in_video:  24%|##4       | 65/270 [08:17<01:06,  3.08it/s]propagate_in_video:  24%|##4       | 66/270 [08:17<01:05,  3.13it/s]propagate_in_video:  25%|##4       | 67/270 [08:18<01:05,  3.11it/s]propagate_in_video:  25%|##5       | 68/270 [08:18<01:05,  3.10it/s]propagate_in_video:  26%|##5       | 69/270 [08:18<01:04,  3.11it/s]propagate_in_video:  26%|##5       | 70/270 [08:19<01:04,  3.12it/s]propagate_in_video:  26%|##6       | 71/270 [08:19<01:03,  3.12it/s]propagate_in_video:  27%|##6       | 72/270 [08:19<01:03,  3.11it/s]propagate_in_video:  27%|##7       | 73/270 [08:20<01:03,  3.10it/s]propagate_in_video:  27%|##7       | 74/270 [08:20<01:03,  3.11it/s]propagate_in_video:  28%|##7       | 75/270 [08:21<01:45,  1.84it/s]propagate_in_video:  28%|##8       | 76/270 [08:21<01:32,  2.10it/s]propagate_in_video:  29%|##8       | 77/270 [08:22<01:22,  2.33it/s]propagate_in_video:  29%|##8       | 78/270 [08:22<01:15,  2.53it/s]propagate_in_video:  29%|##9       | 79/270 [08:22<01:11,  2.69it/s]propagate_in_video:  30%|##9       | 80/270 [08:23<01:07,  2.81it/s]propagate_in_video:  30%|###       | 81/270 [08:23<01:05,  2.87it/s]propagate_in_video:  30%|###       | 82/270 [08:23<01:02,  2.99it/s]propagate_in_video:  31%|###       | 83/270 [08:24<01:01,  3.04it/s]propagate_in_video:  31%|###1      | 84/270 [08:24<01:00,  3.06it/s]propagate_in_video:  31%|###1      | 85/270 [08:24<00:59,  3.09it/s]propagate_in_video:  32%|###1      | 86/270 [08:25<00:59,  3.11it/s]propagate_in_video:  32%|###2      | 87/270 [08:25<00:59,  3.10it/s]propagate_in_video:  33%|###2      | 88/270 [08:25<00:58,  3.11it/s]propagate_in_video:  33%|###2      | 89/270 [08:26<00:57,  3.13it/s]propagate_in_video:  33%|###3      | 90/270 [08:26<00:57,  3.12it/s]propagate_in_video:  34%|###3      | 91/270 [08:26<00:57,  3.13it/s]propagate_in_video:  34%|###4      | 92/270 [08:27<00:56,  3.14it/s]propagate_in_video:  34%|###4      | 93/270 [08:27<00:56,  3.14it/s]propagate_in_video:  35%|###4      | 94/270 [08:27<00:55,  3.15it/s]propagate_in_video:  35%|###5      | 95/270 [08:27<00:55,  3.15it/s]propagate_in_video:  36%|###5      | 96/270 [08:28<00:55,  3.14it/s]propagate_in_video:  36%|###5      | 97/270 [08:28<00:55,  3.10it/s]propagate_in_video:  36%|###6      | 98/270 [08:28<00:54,  3.16it/s]propagate_in_video:  37%|###6      | 99/270 [08:29<00:54,  3.15it/s]propagate_in_video:  37%|###7      | 100/270 [08:29<00:54,  3.12it/s]propagate_in_video:  37%|###7      | 101/270 [08:29<00:53,  3.13it/s]propagate_in_video:  38%|###7      | 102/270 [08:30<00:53,  3.12it/s]propagate_in_video:  38%|###8      | 103/270 [08:30<00:53,  3.13it/s]propagate_in_video:  39%|###8      | 104/270 [08:30<00:52,  3.13it/s]propagate_in_video:  39%|###8      | 105/270 [08:31<00:52,  3.12it/s]propagate_in_video:  39%|###9      | 106/270 [08:31<00:52,  3.13it/s]propagate_in_video:  40%|###9      | 107/270 [08:31<00:52,  3.13it/s]propagate_in_video:  40%|####      | 108/270 [08:32<00:51,  3.14it/s]propagate_in_video:  40%|####      | 109/270 [08:32<00:51,  3.14it/s]propagate_in_video:  41%|####      | 110/270 [08:32<00:50,  3.14it/s]propagate_in_video:  41%|####1     | 111/270 [08:33<00:50,  3.14it/s]propagate_in_video:  41%|####1     | 112/270 [08:33<00:50,  3.15it/s]propagate_in_video:  42%|####1     | 113/270 [08:33<00:50,  3.09it/s]propagate_in_video:  42%|####2     | 114/270 [08:34<00:49,  3.15it/s]propagate_in_video:  43%|####2     | 115/270 [08:34<00:49,  3.15it/s]propagate_in_video:  43%|####2     | 116/270 [08:34<00:49,  3.13it/s]propagate_in_video:  43%|####3     | 117/270 [08:34<00:49,  3.09it/s]propagate_in_video:  44%|####3     | 118/270 [08:35<00:49,  3.08it/s]propagate_in_video:  44%|####4     | 119/270 [08:35<00:49,  3.07it/s]propagate_in_video:  44%|####4     | 120/270 [08:35<00:48,  3.08it/s]propagate_in_video:  45%|####4     | 121/270 [08:36<00:48,  3.09it/s]propagate_in_video:  45%|####5     | 122/270 [08:36<00:47,  3.10it/s]propagate_in_video:  46%|####5     | 123/270 [08:36<00:47,  3.11it/s]propagate_in_video:  46%|####5     | 124/270 [08:37<00:46,  3.11it/s]propagate_in_video:  46%|####6     | 125/270 [08:37<00:46,  3.12it/s]propagate_in_video:  47%|####6     | 126/270 [08:37<00:45,  3.13it/s]propagate_in_video:  47%|####7     | 127/270 [08:38<00:45,  3.14it/s]propagate_in_video:  47%|####7     | 128/270 [08:38<00:45,  3.14it/s]propagate_in_video:  48%|####7     | 129/270 [08:38<00:45,  3.08it/s]propagate_in_video:  48%|####8     | 130/270 [08:39<00:44,  3.14it/s]propagate_in_video:  49%|####8     | 131/270 [08:39<00:44,  3.15it/s]propagate_in_video:  49%|####8     | 132/270 [08:39<00:43,  3.15it/s]propagate_in_video:  49%|####9     | 133/270 [08:40<00:43,  3.15it/s]propagate_in_video:  50%|####9     | 134/270 [08:40<00:43,  3.15it/s]propagate_in_video:  50%|#####     | 135/270 [08:40<00:42,  3.15it/s]propagate_in_video:  50%|#####     | 136/270 [08:41<00:42,  3.15it/s]propagate_in_video:  51%|#####     | 137/270 [08:41<00:42,  3.15it/s]propagate_in_video:  51%|#####1    | 138/270 [08:41<00:42,  3.14it/s]propagate_in_video:  51%|#####1    | 139/270 [08:42<00:41,  3.14it/s]propagate_in_video:  52%|#####1    | 140/270 [08:42<00:41,  3.14it/s]propagate_in_video:  52%|#####2    | 141/270 [08:42<00:41,  3.14it/s]propagate_in_video:  53%|#####2    | 142/270 [08:42<00:40,  3.14it/s]propagate_in_video:  53%|#####2    | 143/270 [08:43<00:40,  3.14it/s]propagate_in_video:  53%|#####3    | 144/270 [08:43<00:40,  3.14it/s]propagate_in_video:  54%|#####3    | 145/270 [08:43<00:40,  3.07it/s]propagate_in_video:  54%|#####4    | 146/270 [08:44<00:39,  3.13it/s]propagate_in_video:  54%|#####4    | 147/270 [08:44<00:39,  3.13it/s]propagate_in_video:  55%|#####4    | 148/270 [08:44<00:38,  3.14it/s]propagate_in_video:  55%|#####5    | 149/270 [08:45<00:38,  3.14it/s]propagate_in_video:  56%|#####5    | 150/270 [08:45<00:38,  3.14it/s]propagate_in_video:  56%|#####5    | 151/270 [08:45<00:37,  3.13it/s]propagate_in_video:  56%|#####6    | 152/270 [08:46<00:37,  3.14it/s]propagate_in_video:  57%|#####6    | 153/270 [08:46<00:37,  3.13it/s]propagate_in_video:  57%|#####7    | 154/270 [08:46<00:37,  3.13it/s]propagate_in_video:  57%|#####7    | 155/270 [08:47<00:36,  3.14it/s]propagate_in_video:  58%|#####7    | 156/270 [08:47<00:36,  3.14it/s]propagate_in_video:  58%|#####8    | 157/270 [08:47<00:35,  3.14it/s]propagate_in_video:  59%|#####8    | 158/270 [08:48<00:35,  3.13it/s]propagate_in_video:  59%|#####8    | 159/270 [08:48<00:35,  3.13it/s]propagate_in_video:  59%|#####9    | 160/270 [08:48<00:35,  3.14it/s]propagate_in_video:  60%|#####9    | 161/270 [08:49<00:35,  3.10it/s]propagate_in_video:  60%|######    | 162/270 [08:49<00:34,  3.15it/s]propagate_in_video:  60%|######    | 163/270 [08:49<00:34,  3.15it/s]propagate_in_video:  61%|######    | 164/270 [08:50<00:33,  3.14it/s]propagate_in_video:  61%|######1   | 165/270 [08:50<00:33,  3.14it/s]propagate_in_video:  61%|######1   | 166/270 [08:50<00:33,  3.13it/s]propagate_in_video:  62%|######1   | 167/270 [08:50<00:32,  3.14it/s]propagate_in_video:  62%|######2   | 168/270 [08:51<00:32,  3.14it/s]propagate_in_video:  63%|######2   | 169/270 [08:51<00:32,  3.14it/s]propagate_in_video:  63%|######2   | 170/270 [08:51<00:31,  3.13it/s]propagate_in_video:  63%|######3   | 171/270 [08:52<00:51,  1.91it/s]propagate_in_video:  64%|######3   | 172/270 [08:53<00:45,  2.16it/s]V1212 15:48:49.588000 12708 Lib\site-packages\torch\_dynamo\guards.py:4514] [1/2] [__recompiles] Recompiling function forward in C:\Users\Ellie\OneDrive\Fall 2026 classes\CS 587\CS587-finalproject\scripts\..\sam3\sam3\model\memory.py:187
+V1212 15:48:49.588000 12708 Lib\site-packages\torch\_dynamo\guards.py:4514] [1/2] [__recompiles]     triggered by the following guard failure(s):
+V1212 15:48:49.588000 12708 Lib\site-packages\torch\_dynamo\guards.py:4514] [1/2] [__recompiles]     - 1/1: tensor 'masks' size mismatch at index 0. expected 4, actual 1
+V1212 15:48:49.588000 12708 Lib\site-packages\torch\_dynamo\guards.py:4514] [1/2] [__recompiles]     - 1/0: tensor 'masks' size mismatch at index 0. expected 4, actual 1
+Autotune Choices Stats:
+{"num_choices": 2, "num_triton_choices": 0, "best_kernel": "bias_addmm", "best_time": 0.013311999849975109}
+AUTOTUNE addmm(5184x64, 5184x256, 256x64)
+strides: [0, 1], [256, 1], [1, 256]
+dtypes: torch.bfloat16, torch.bfloat16, torch.bfloat16
+  bias_addmm 0.0133 ms 100.0% 
+  addmm 0.0154 ms 86.7% 
+SingleProcess AUTOTUNE benchmarking takes 0.0507 seconds and 0.0000 seconds precompiling for 2 choices
+propagate_in_video:  64%|######4   | 173/270 [09:21<14:21,  8.88s/it]V1212 15:49:17.930000 12708 Lib\site-packages\torch\_dynamo\guards.py:4514] [6/1] [__recompiles] Recompiling function forward in C:\Users\Ellie\OneDrive\Fall 2026 classes\CS 587\CS587-finalproject\scripts\..\sam3\sam3\model\decoder.py:696
+V1212 15:49:17.930000 12708 Lib\site-packages\torch\_dynamo\guards.py:4514] [6/1] [__recompiles]     triggered by the following guard failure(s):
+V1212 15:49:17.930000 12708 Lib\site-packages\torch\_dynamo\guards.py:4514] [6/1] [__recompiles]     - 6/0: 2 <= src[0].size()[1]  # assert src.shape[1] == prompt.shape[1], (  # scripts\..\sam3\sam3\model\decoder.py:718 in forward (user code shown is first use of this value--the guard itself is not due user code but due to 0/1 specialization in the framework; to avoid specialization try torch._dynamo.decorators.mark_unbacked(tensor, dim))
+Autotune Choices Stats:
+{"num_choices": 2, "num_triton_choices": 0, "best_kernel": "bias_addmm", "best_time": 0.08191999793052673}
+AUTOTUNE addmm(5188x256, 5188x64, 64x256)
+strides: [0, 1], [64, 1], [1, 64]
+dtypes: torch.bfloat16, torch.bfloat16, torch.bfloat16
+  bias_addmm 0.0819 ms 100.0% 
+  addmm 0.1331 ms 61.5% 
+SingleProcess AUTOTUNE benchmarking takes 0.1566 seconds and 0.0000 seconds precompiling for 2 choices
+V1212 15:49:47.608000 12708 Lib\site-packages\torch\_dynamo\guards.py:4514] [0/2] [__recompiles] Recompiling function forward in C:\Users\Ellie\OneDrive\Fall 2026 classes\CS 587\CS587-finalproject\scripts\..\sam3\sam3\sam\mask_decoder.py:109
+V1212 15:49:47.608000 12708 Lib\site-packages\torch\_dynamo\guards.py:4514] [0/2] [__recompiles]     triggered by the following guard failure(s):
+V1212 15:49:47.608000 12708 Lib\site-packages\torch\_dynamo\guards.py:4514] [0/2] [__recompiles]     - 0/1: tensor 'image_embeddings' size mismatch at index 0. expected 4, actual 1
+V1212 15:49:47.608000 12708 Lib\site-packages\torch\_dynamo\guards.py:4514] [0/2] [__recompiles]     - 0/0: tensor 'image_embeddings' dtype mismatch. expected BFloat16, actual Float
+V1212 15:50:36.214000 12708 Lib\site-packages\torch\_dynamo\guards.py:4514] [1/3] [__recompiles] Recompiling function forward in C:\Users\Ellie\OneDrive\Fall 2026 classes\CS 587\CS587-finalproject\scripts\..\sam3\sam3\model\memory.py:187
+V1212 15:50:36.214000 12708 Lib\site-packages\torch\_dynamo\guards.py:4514] [1/3] [__recompiles]     triggered by the following guard failure(s):
+V1212 15:50:36.214000 12708 Lib\site-packages\torch\_dynamo\guards.py:4514] [1/3] [__recompiles]     - 1/1: tensor 'masks' size mismatch at index 0. expected 4, actual 1
+V1212 15:50:36.214000 12708 Lib\site-packages\torch\_dynamo\guards.py:4514] [1/3] [__recompiles]     - 1/2: tensor 'masks' size mismatch at index 2. expected 1008, actual 1152
+V1212 15:50:36.214000 12708 Lib\site-packages\torch\_dynamo\guards.py:4514] [1/3] [__recompiles]     - 1/0: tensor 'masks' size mismatch at index 0. expected 4, actual 1
+propagate_in_video:  64%|######4   | 174/270 [10:48<51:38, 32.28s/it]propagate_in_video:  65%|######4   | 175/270 [10:48<35:56, 22.70s/it]propagate_in_video:  65%|######5   | 176/270 [10:49<25:03, 15.99s/it]propagate_in_video:  66%|######5   | 177/270 [10:49<17:30, 11.30s/it]propagate_in_video:  66%|######5   | 178/270 [10:49<12:16,  8.01s/it]propagate_in_video:  66%|######6   | 179/270 [10:50<08:39,  5.71s/it]propagate_in_video:  67%|######6   | 180/270 [10:51<06:33,  4.37s/it]propagate_in_video:  67%|######7   | 181/270 [10:51<04:42,  3.17s/it]propagate_in_video:  67%|######7   | 182/270 [10:52<03:25,  2.33s/it]propagate_in_video:  68%|######7   | 183/270 [10:52<02:31,  1.74s/it]propagate_in_video:  68%|######8   | 184/270 [10:53<01:54,  1.33s/it]propagate_in_video:  69%|######8   | 185/270 [10:53<01:29,  1.05s/it]propagate_in_video:  69%|######8   | 186/270 [10:53<01:11,  1.17it/s]propagate_in_video:  69%|######9   | 187/270 [10:54<00:59,  1.41it/s]propagate_in_video:  70%|######9   | 188/270 [10:54<00:50,  1.63it/s]propagate_in_video:  70%|#######   | 189/270 [10:55<00:44,  1.84it/s]propagate_in_video:  70%|#######   | 190/270 [10:55<00:39,  2.01it/s]propagate_in_video:  71%|#######   | 191/270 [10:55<00:36,  2.15it/s]propagate_in_video:  71%|#######1  | 192/270 [10:56<00:34,  2.27it/s]propagate_in_video:  71%|#######1  | 193/270 [10:56<00:33,  2.30it/s]propagate_in_video:  72%|#######1  | 194/270 [10:56<00:31,  2.40it/s]propagate_in_video:  72%|#######2  | 195/270 [10:57<00:30,  2.43it/s]propagate_in_video:  73%|#######2  | 196/270 [10:57<00:30,  2.45it/s]propagate_in_video:  73%|#######2  | 197/270 [10:58<00:29,  2.47it/s]propagate_in_video:  73%|#######3  | 198/270 [10:58<00:28,  2.48it/s]propagate_in_video:  74%|#######3  | 199/270 [10:58<00:28,  2.48it/s]propagate_in_video:  74%|#######4  | 200/270 [10:59<00:27,  2.51it/s]propagate_in_video:  74%|#######4  | 201/270 [10:59<00:27,  2.49it/s]propagate_in_video:  75%|#######4  | 202/270 [11:00<00:27,  2.51it/s]propagate_in_video:  75%|#######5  | 203/270 [11:00<00:26,  2.51it/s]propagate_in_video:  76%|#######5  | 204/270 [11:00<00:26,  2.51it/s]propagate_in_video:  76%|#######5  | 205/270 [11:01<00:25,  2.51it/s]propagate_in_video:  76%|#######6  | 206/270 [11:01<00:25,  2.51it/s]propagate_in_video:  77%|#######6  | 207/270 [11:02<00:25,  2.52it/s]propagate_in_video:  77%|#######7  | 208/270 [11:02<00:24,  2.50it/s]propagate_in_video:  77%|#######7  | 209/270 [11:03<00:25,  2.39it/s]propagate_in_video:  78%|#######7  | 210/270 [11:03<00:24,  2.43it/s]propagate_in_video:  78%|#######8  | 211/270 [11:03<00:24,  2.44it/s]propagate_in_video:  79%|#######8  | 212/270 [11:04<00:27,  2.13it/s]propagate_in_video:  79%|#######8  | 213/270 [11:04<00:26,  2.18it/s]propagate_in_video:  79%|#######9  | 214/270 [11:05<00:25,  2.22it/s]propagate_in_video:  80%|#######9  | 215/270 [11:05<00:24,  2.25it/s]propagate_in_video:  80%|########  | 216/270 [11:06<00:23,  2.26it/s]propagate_in_video:  80%|########  | 217/270 [11:06<00:23,  2.26it/s]propagate_in_video:  81%|########  | 218/270 [11:07<00:23,  2.25it/s]propagate_in_video:  81%|########1 | 219/270 [11:07<00:22,  2.26it/s]propagate_in_video:  81%|########1 | 220/270 [11:07<00:22,  2.27it/s]propagate_in_video:  82%|########1 | 221/270 [11:08<00:21,  2.24it/s]propagate_in_video:  82%|########2 | 222/270 [11:08<00:21,  2.25it/s]propagate_in_video:  83%|########2 | 223/270 [11:09<00:20,  2.25it/s]propagate_in_video:  83%|########2 | 224/270 [11:09<00:20,  2.25it/s]propagate_in_video:  83%|########3 | 225/270 [11:10<00:20,  2.19it/s]propagate_in_video:  84%|########3 | 226/270 [11:10<00:19,  2.23it/s]propagate_in_video:  84%|########4 | 227/270 [11:11<00:19,  2.22it/s]propagate_in_video:  84%|########4 | 228/270 [11:11<00:18,  2.23it/s]propagate_in_video:  85%|########4 | 229/270 [11:11<00:18,  2.23it/s]propagate_in_video:  85%|########5 | 230/270 [11:12<00:17,  2.23it/s]propagate_in_video:  86%|########5 | 231/270 [11:12<00:17,  2.23it/s]propagate_in_video:  86%|########5 | 232/270 [11:13<00:16,  2.24it/s]propagate_in_video:  86%|########6 | 233/270 [11:13<00:16,  2.23it/s]propagate_in_video:  87%|########6 | 234/270 [11:14<00:16,  2.23it/s]propagate_in_video:  87%|########7 | 235/270 [11:14<00:15,  2.21it/s]propagate_in_video:  87%|########7 | 236/270 [11:15<00:15,  2.22it/s]propagate_in_video:  88%|########7 | 237/270 [11:15<00:14,  2.21it/s]propagate_in_video:  88%|########8 | 238/270 [11:16<00:14,  2.22it/s]propagate_in_video:  89%|########8 | 239/270 [11:16<00:13,  2.22it/s]propagate_in_video:  89%|########8 | 240/270 [11:16<00:13,  2.22it/s]propagate_in_video:  89%|########9 | 241/270 [11:17<00:13,  2.16it/s]propagate_in_video:  90%|########9 | 242/270 [11:17<00:12,  2.21it/s]propagate_in_video:  90%|######### | 243/270 [11:18<00:12,  2.19it/s]propagate_in_video:  90%|######### | 244/270 [11:18<00:11,  2.19it/s]propagate_in_video:  91%|######### | 245/270 [11:19<00:11,  2.19it/s]propagate_in_video:  91%|#########1| 246/270 [11:19<00:10,  2.18it/s]propagate_in_video:  91%|#########1| 247/270 [11:20<00:10,  2.18it/s]propagate_in_video:  92%|#########1| 248/270 [11:20<00:10,  2.19it/s]propagate_in_video:  92%|#########2| 249/270 [11:21<00:09,  2.20it/s]propagate_in_video:  93%|#########2| 250/270 [11:21<00:09,  2.21it/s]propagate_in_video:  93%|#########2| 251/270 [11:21<00:08,  2.20it/s]propagate_in_video:  93%|#########3| 252/270 [11:22<00:08,  2.20it/s]propagate_in_video:  94%|#########3| 253/270 [11:22<00:07,  2.20it/s]propagate_in_video:  94%|#########4| 254/270 [11:23<00:07,  2.20it/s]propagate_in_video:  94%|#########4| 255/270 [11:23<00:06,  2.21it/s]propagate_in_video:  95%|#########4| 256/270 [11:24<00:06,  2.21it/s]propagate_in_video:  95%|#########5| 257/270 [11:24<00:06,  2.16it/s]propagate_in_video:  96%|#########5| 258/270 [11:25<00:05,  2.21it/s]propagate_in_video:  96%|#########5| 259/270 [11:25<00:04,  2.20it/s]propagate_in_video:  96%|#########6| 260/270 [11:26<00:04,  2.19it/s]propagate_in_video:  97%|#########6| 261/270 [11:26<00:04,  2.18it/s]propagate_in_video:  97%|#########7| 262/270 [11:26<00:03,  2.18it/s]propagate_in_video:  97%|#########7| 263/270 [11:27<00:03,  2.09it/s]propagate_in_video:  98%|#########7| 264/270 [11:28<00:02,  2.06it/s]propagate_in_video:  98%|#########8| 265/270 [11:28<00:02,  2.07it/s]propagate_in_video:  99%|#########8| 266/270 [11:28<00:01,  2.07it/s]propagate_in_video:  99%|#########8| 267/270 [11:29<00:01,  2.05it/s]propagate_in_video:  99%|#########9| 268/270 [11:29<00:00,  2.05it/s]propagate_in_video: 100%|#########9| 269/270 [11:30<00:00,  2.06it/s]propagate_in_video: 100%|##########| 270/270 [11:30<00:00,  2.22it/s]propagate_in_video: 100%|##########| 270/270 [11:30<00:00,  2.56s/it]
+propagate_in_video: 0it [00:00, ?it/s]propagate_in_video: 0it [00:00, ?it/s]
+[0m[32mINFO 2026-12-12 15:51:26,825 12708 sam3_base_predictor.py: 363:[0m propagation ended in session d9ef1672-9e1b-4372-900b-3904f08cb46d
+[0m[32mINFO 2026-12-12 15:51:27,357 12708 sam3_base_predictor.py: 456:[0m empty_cache freed 5870977024 bytes (free_pct 0.0% -> 45.6%, reserved 11333009408 -> 5635047424 bytes)
+[0m[32mINFO 2026-12-12 15:51:27,357 12708 sam3_base_predictor.py: 467:[0m removed session d9ef1672-9e1b-4372-900b-3904f08cb46d
+Overlay image saved to C:\Users\Ellie\OneDrive\Fall 2026 classes\CS 587\CS587-finalproject\scripts\..\outputs\bench\phase4_diag_recompiles_stock_270frame\stock_0\overlay.png
+{
+  "mode": "stock",
+  "max_frames": 270,
+  "status": "ok",
+  "launch_to_mask_seconds": 712.1720000000059,
+  "peak_mem_mib_cold": 10055.4091796875,
+  "last_frame_idx": 269,
+  "processed_frames": 270,
+  "second_session_fps": null,
+  "second_session_peak_mem_mib": null,
+  "error": null,
+  "overlay_path": "C:\\Users\\Ellie\\OneDrive\\Fall 2026 classes\\CS 587\\CS587-finalproject\\scripts\\..\\outputs\\bench\\phase4_diag_recompiles_stock_270frame\\stock_0\\overlay.png"
+}
+
+=== launching stock trial 0 ===
+C:\Users\Ellie\OneDrive\Fall 2026 classes\CS 587\CS587-finalproject\scripts\..\.venv\Scripts\python.exe C:\Users\Ellie\OneDrive\Fall 2026 classes\CS 587\CS587-finalproject\scripts\bench_worker.py --mode stock --inductor-cache-dir C:\Users\Ellie\AppData\Local\Temp\sam3_bench_cache\phase4_diag_recompiles_stock_270frame\stock_0 --out-json C:\Users\Ellie\OneDrive\Fall 2026 classes\CS 587\CS587-finalproject\scripts\..\outputs\bench\phase4_diag_recompiles_stock_270frame\stock_0\result.json --out-jsonl C:\Users\Ellie\OneDrive\Fall 2026 classes\CS 587\CS587-finalproject\scripts\..\outputs\bench\phase4_diag_recompiles_stock_270frame\stock_0\frames.jsonl --overlay-path C:\Users\Ellie\OneDrive\Fall 2026 classes\CS 587\CS587-finalproject\scripts\..\outputs\bench\phase4_diag_recompiles_stock_270frame\stock_0\overlay.png --prompt-text person --max-frames 270 --torch-logs recompiles
+
+=== SUMMARY ===
+mode           trial status         launch_to_mask_s   2nd_fps    peak_mib   last_frame
+stock          0     ok             712.17             n/a        10055.4    269       
+
+Full results: C:\Users\Ellie\OneDrive\Fall 2026 classes\CS 587\CS587-finalproject\scripts\..\outputs\bench\phase4_diag_recompiles_stock_270frame\summary.json

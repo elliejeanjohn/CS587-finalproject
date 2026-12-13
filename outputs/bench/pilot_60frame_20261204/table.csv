@@ -1,0 +1,4 @@
+run_id,workload,mode,trial,cold_status,second_session_status,completed_frames,last_frame_idx,elapsed_seconds,second_session_fps,peak_vram_mib_cold,second_session_peak_vram_mib,note
+pilot_60frame_20261204,short-prefix (60-frame),eager,0,ok,ok,61,60,37.81200000003446,2.988595480454941,8245.619140625,8251.3203125,
+pilot_60frame_20261204,short-prefix (60-frame),backbone_only,0,ok,ok,61,60,114.04700000002049,3.0601328956459426,8246.3994140625,8244.8603515625,
+pilot_60frame_20261204,short-prefix (60-frame),stock,0,ok,ok,61,60,490.405999999959,3.49292074005848,7979.453125,7981.96875,
